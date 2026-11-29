@@ -2071,7 +2071,7 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
         : !IsLibraryChecked
         ? _libraryCheckFailed
             ? AppText.Pick("Erneut prüfen", "Retry check")
-            : AppText.Pick("Downloads werden geprüft …", "Checking downloads …")
+            : AppText.Pick("Sammlung wird geprüft …", "Checking collection …")
         : IsDownloading
         ? AppText.Pick("Download abbrechen", "Cancel download")
         : IsPlaying

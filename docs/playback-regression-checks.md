@@ -98,7 +98,7 @@ native `MediaPlayer`, service lifecycle, audio focus, or device timer scheduling
 ### Startup download status
 
 1. Cold-start with complete, partial and absent local collections. Until the
-   first library scan finishes, cards must show a disabled **Checking downloads**
+   first library scan finishes, cards must show a disabled **Checking collection**
    action and no **Not downloaded** claim. Then show Play, Complete or Download
    according to the validated local files, including background dependencies.
 2. Repeat with a slow/offline catalog refresh and in German/English. Newly
