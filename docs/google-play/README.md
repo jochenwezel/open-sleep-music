@@ -281,3 +281,40 @@ The generated `build-info.json` records the ABIs alongside the source commit and
 SHA-256. Validate device-targeted APK generation for a 32-bit-only ARM device as
 well as an emulator startup before rollout. Package creation does not itself
 upload or publish a release.
+
+## Internal playback update: 0.1.45
+
+Published on 30 November 2026 at 00:17 Europe/Berlin as **0.1.45 Internal -
+Playback fixes**. Play Console confirmed **Active** and **Available to internal
+testers**. This updates the existing internal track; no production rollout or
+GitHub Android release was created.
+
+- Source: `c262e1c18c03370d386e095bff15bb70ea5f5211`, built from a clean isolated
+  checkout, excluding parallel uncommitted Apple preparation changes.
+- Bundle: `open-sleep-music-v0.1.45-play.aab`, 52,754,731 bytes; SHA-256
+  `37a584007340b54199c1014bde06ea9765a2d6dba82910bc55ac9b78685e303c`.
+- Stable catalog channel, pinned publication date `2026-11-30`, package
+  `org.opensleepmusic.app`, version code 45, minimum API 26 and target API 36.
+  ARM32, ARM64 and x86-64 remain supported; Console reported no removed devices.
+- Includes Android screen/transition wake handling, recovery after long pauses
+  and playback-service loss, audio-focus pause handling, per-collection shuffle
+  defaults for collections over two hours, and the initial **Checking collection**
+  state while local downloads are being scanned. German and English release
+  notes were saved in Console.
+- All 333 Core tests, the Windows Release build and the signed Android publish
+  passed. The release commit's
+  [Tests](https://github.com/jochenwezel/open-sleep-music/actions/runs/46321254851)
+  and [Build and test](https://github.com/jochenwezel/open-sleep-music/actions/runs/46321254772)
+  workflows passed. The GitHub runtime-delivery check also passed.
+- Bundletool validation, JAR signature and the existing upload-certificate
+  fingerprint were verified. All three ABIs contain 116 native libraries each;
+  64-bit ELF load-segment alignment is at least 16 KB. No audio is bundled, the
+  German privacy asset matches the clean build input and published text, and
+  merged permissions are unchanged from 0.1.44.
+- An APK generated from this exact AAB installed and cold-started successfully
+  in an isolated x86-64 QA emulator, with no detected unhandled runtime errors.
+  That local QA APK used the standard debug signing identity; installed Play
+  packages use Google's separate app-signing key. Physical overnight/other-audio
+  and device-specific acceptance checks remain outstanding.
+- Google showed the same two non-blocking diagnostics advisories as before:
+  no R8/ProGuard mapping file and no native debug symbols uploaded.
