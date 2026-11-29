@@ -95,6 +95,20 @@ native `MediaPlayer`, service lifecycle, audio focus, or device timer scheduling
 
 ## Collection browsing and navigation
 
+### Startup download status
+
+1. Cold-start with complete, partial and absent local collections. Until the
+   first library scan finishes, cards must show a disabled **Checking downloads**
+   action and no **Not downloaded** claim. Then show Play, Complete or Download
+   according to the validated local files, including background dependencies.
+2. Repeat with a slow/offline catalog refresh and in German/English. Newly
+   created catalog cards must also start in the unchecked state. Later library
+   refreshes retain the last known state instead of flashing a loading action.
+3. If the first local scan fails, show **Retry check**. It must retry the local
+   scan rather than start a download. A failed check is not an empty library.
+4. In locked child mode, continue hiding collections without verified local
+   downloads; unchecked cards must not grant download access.
+
 ### Collection shuffle defaults
 
 Collections whose complete catalog listening duration exceeds two hours default

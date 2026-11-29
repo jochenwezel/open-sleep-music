@@ -360,6 +360,12 @@ public partial class MainPage : ContentPage
             return;
         }
 
+        if (!card.IsLibraryChecked)
+        {
+            await RefreshLibraryAsync();
+            return;
+        }
+
         if (card.IsDownloading)
         {
             if (_downloadCancellations.TryGetValue(card.World.Id, out var cancellation)) cancellation.Cancel();
@@ -640,6 +646,7 @@ public partial class MainPage : ContentPage
 
     private async Task RefreshLibraryAsync(bool preserveStatus = false)
     {
+        foreach (var card in _worldCards) card.BeginLibraryCheck();
         try
         {
             await _audioStorage.InitializeAsync();
@@ -666,8 +673,8 @@ public partial class MainPage : ContentPage
             foreach (var card in _worldCards)
             {
                 var tracks = _library.Where(track => track.SleepWorld.Id == card.World.Id).ToArray();
-                card.SetLibraryStatus(tracks.Length, tracks.Sum(track => new FileInfo(track.FilePath).Length));
-                card.SetBackgroundsReady(card.World.Tracks.All(track => track.BackgroundAudio is null || ResolveBackgroundSource(track, card.World.Id) is not null));
+                card.SetLibraryStatus(tracks.Length, tracks.Sum(track => new FileInfo(track.FilePath).Length),
+                    card.World.Tracks.All(track => track.BackgroundAudio is null || ResolveBackgroundSource(track, card.World.Id) is not null));
             }
 
             var cardToSelect = _selectedWorldCard
@@ -690,6 +697,7 @@ public partial class MainPage : ContentPage
         }
         catch (Exception exception)
         {
+            foreach (var card in _worldCards) card.SetLibraryCheckFailed();
             Debug.WriteLine(exception);
             StatusLabel.Text = AppText.Pick("Die lokale Musikbibliothek konnte nicht aktualisiert werden.", "The local music library could not be refreshed.");
         }
@@ -2017,6 +2025,8 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
 {
     private int _downloadedCount;
     private long _sizeBytes;
+    private bool _isLibraryChecked;
+    private bool _libraryCheckFailed;
     private bool _isDownloading;
     private bool _isPlaying;
     private bool _isSelected;
@@ -2025,27 +2035,9 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
     public string DisplayName => AppText.WorldName(World.Id, World.Name);
     public string DisplayDescription => AppText.WorldDescription(World.Id, World.Description);
 
-    public int DownloadedCount
-    {
-        get => _downloadedCount;
-        private set
-        {
-            if (_downloadedCount == value) return;
-            _downloadedCount = value;
-            NotifyStatusChanged();
-        }
-    }
-
-    public long SizeBytes
-    {
-        get => _sizeBytes;
-        private set
-        {
-            if (_sizeBytes == value) return;
-            _sizeBytes = value;
-            NotifyStatusChanged();
-        }
-    }
+    public int DownloadedCount => _downloadedCount;
+    public long SizeBytes => _sizeBytes;
+    public bool IsLibraryChecked => _isLibraryChecked;
 
     public bool HasDownloads => DownloadedCount > 0;
 
@@ -2054,7 +2046,8 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
     public bool HasResearchReferences => BuildChannel.IsPreview && World.ExternalReferences is { Count: > 0 };
 
     public bool CanShowResearchReferences => HasResearchReferences && !ChildSafety.Control.IsLocked;
-    public bool CanUseAction => HasTracks && (!ChildSafety.Control.IsLocked || HasDownloads);
+    public bool CanUseAction => HasTracks && (IsLibraryChecked || _libraryCheckFailed)
+        && (!ChildSafety.Control.IsLocked || HasDownloads);
     public void RefreshChildSafety()
     {
         OnPropertyChanged(nameof(CanShowResearchReferences));
@@ -2065,14 +2058,7 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
     public string ResearchReferencesText => AppText.Pick("Quellen probehören ↗", "Audition sources ↗");
 
     private bool _backgroundsReady = true;
-    public void SetBackgroundsReady(bool ready)
-    {
-        if (_backgroundsReady == ready) return;
-        _backgroundsReady = ready;
-        OnPropertyChanged(nameof(IsComplete));
-        OnPropertyChanged(nameof(ActionText));
-    }
-    public bool IsComplete => World.Tracks.Count > 0 && DownloadedCount == World.Tracks.Count && _backgroundsReady;
+    public bool IsComplete => IsLibraryChecked && World.Tracks.Count > 0 && DownloadedCount == World.Tracks.Count && _backgroundsReady;
 
     public bool IsDownloading => _isDownloading;
 
@@ -2082,6 +2068,10 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
 
     public string ActionText => !HasTracks
         ? AppText.Pick("Noch keine Titel", "No tracks yet")
+        : !IsLibraryChecked
+        ? _libraryCheckFailed
+            ? AppText.Pick("Erneut prüfen", "Retry check")
+            : AppText.Pick("Downloads werden geprüft …", "Checking downloads …")
         : IsDownloading
         ? AppText.Pick("Download abbrechen", "Cancel download")
         : IsPlaying
@@ -2096,6 +2086,10 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
         ? AppText.Pick($"{World.ExternalReferences!.Count} externe Hörreferenzen", $"{World.ExternalReferences!.Count} external listening references")
         : !HasTracks
         ? AppText.Pick("Kandidaten werden vorbereitet", "Candidates are being prepared")
+        : !IsLibraryChecked
+        ? _libraryCheckFailed
+            ? AppText.Pick("Downloads konnten nicht geprüft werden", "Downloads could not be checked")
+            : AppText.Pick("Lokaler Bestand wird geprüft", "Checking local library")
         : DownloadedCount == 0
         ? (AppText.IsGerman ? "Nicht heruntergeladen" : "Not downloaded")
         : IsComplete
@@ -2104,10 +2098,31 @@ internal sealed class SleepWorldCard(SleepWorld world) : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void SetLibraryStatus(int count, long sizeBytes)
+    public void BeginLibraryCheck()
     {
-        DownloadedCount = count;
-        SizeBytes = sizeBytes;
+        if (IsLibraryChecked) return;
+        _libraryCheckFailed = false;
+        NotifyStatusChanged(nameof(IsLibraryChecked));
+    }
+
+    public void SetLibraryCheckFailed()
+    {
+        if (IsLibraryChecked) return;
+        _libraryCheckFailed = true;
+        NotifyStatusChanged(nameof(IsLibraryChecked));
+    }
+
+    public void SetLibraryStatus(int count, long sizeBytes, bool backgroundsReady)
+    {
+        // Publish a complete scan result together, including background readiness.
+        _downloadedCount = count;
+        _sizeBytes = sizeBytes;
+        _backgroundsReady = backgroundsReady;
+        _libraryCheckFailed = false;
+        _isLibraryChecked = true;
+        OnPropertyChanged(nameof(DownloadedCount));
+        OnPropertyChanged(nameof(SizeBytes));
+        NotifyStatusChanged(nameof(IsLibraryChecked));
     }
 
     public void SetDownloadInProgress(bool isDownloading)
