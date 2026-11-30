@@ -323,8 +323,8 @@ public partial class MainPage : ContentPage
         if (ChildSafety.Control.IsLocked && Navigation.ModalStack.Any(page => page switch
             {
                 ImmersivePlayerPage player => !ChildSafety.Control.IsCollectionAllowed(player.WorldId),
-                CollectionTracksPage tracks => tracks.WorldId is { } id && !ChildSafety.Control.IsCollectionAllowed(id),
-                TrackDetailsPage details => !ChildSafety.Control.IsCollectionAllowed(details.WorldId),
+                CollectionTracksPage tracks => tracks.ContainsCatalogOnlyTracks || !ChildSafety.Control.IsCollectionAllowed(tracks.WorldId),
+                TrackDetailsPage details => !details.IsDownloaded || !ChildSafety.Control.IsCollectionAllowed(details.WorldId),
                 _ => false
             }))
         {
@@ -405,7 +405,7 @@ public partial class MainPage : ContentPage
         }
 
         SelectWorld(card);
-        if (ChildSafety.Control.IsLocked)
+        if (!card.HasDownloads || ChildSafety.Control.IsLocked)
         {
             await OpenCollectionTracksAsync(card);
             return;
@@ -441,14 +441,9 @@ public partial class MainPage : ContentPage
 
     private async Task OpenCollectionTracksAsync(SleepWorldCard card)
     {
-        if (!ChildSafety.Control.IsCollectionAllowed(card.World.Id)) return;
+        if (!ChildSafety.Control.IsCollectionVisible(card.World.Id, card.HasDownloads)) return;
         var tracks = _library.Where(track => track.SleepWorld.Id == card.World.Id).ToArray();
-        if (tracks.Length == 0)
-        {
-            StatusLabel.Text = AppText.Pick("Für diese Themensammlung ist noch keine Musik heruntergeladen.", "No music has been downloaded for this collection yet.");
-            return;
-        }
-        var page = new CollectionTracksPage(card.DisplayName, tracks, _stateStore, track =>
+        var page = new CollectionTracksPage(card.World, tracks, _stateStore, track =>
         {
             PlayTrack(track, userInitiated: true);
             return Task.CompletedTask;
@@ -580,16 +575,6 @@ public partial class MainPage : ContentPage
             Debug.WriteLine(exception);
             StatusLabel.Text = AppText.Pick($"{card.DisplayName} konnte nicht vollständig gelöscht werden.", $"{card.DisplayName} could not be deleted completely.");
         }
-    }
-
-    private async void OnWorldCardTapped(object? sender, TappedEventArgs e)
-    {
-        if (_isOpeningWorld || sender is not TapGestureRecognizer { CommandParameter: SleepWorldCard card })
-        {
-            return;
-        }
-
-        await OpenWorldAsync(card);
     }
 
     private async void OnWorldCardClicked(object? sender, EventArgs e)

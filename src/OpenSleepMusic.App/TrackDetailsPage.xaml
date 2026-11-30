@@ -52,7 +52,7 @@
                     <Button x:Name="BackgroundSourceButton" Clicked="OnBackgroundSourceClicked" BackgroundColor="#7367F0" TextColor="White" />
                     <Button x:Name="BackgroundLicenseButton" Clicked="OnBackgroundLicenseClicked" BackgroundColor="#252C45" TextColor="White" />
                 </VerticalStackLayout>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Grid x:Name="PreferenceButtons" ColumnDefinitions="*,*" ColumnSpacing="10">
                     <Button x:Name="FavoriteButton" Text="{loc:Text AddFavorite}" Clicked="OnFavoriteClicked"
                             BackgroundColor="#252C45" TextColor="#F7F3FF" AutomationId="FavoriteTrackButton" SemanticProperties.Description="{loc:Text Favorite}" />
                     <Button Grid.Column="1" x:Name="BlockButton" Text="{loc:Text BlockTrack}" Clicked="OnBlockClicked"

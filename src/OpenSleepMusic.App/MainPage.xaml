@@ -29,9 +29,6 @@
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Border BackgroundColor="#171D31" Stroke="#29304B" StrokeThickness="1" Padding="14">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer CommandParameter="{Binding .}" Tapped="OnWorldCardTapped" />
-                                </Border.GestureRecognizers>
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                         <Setter Property="Stroke" Value="#8A7FFF" />
@@ -55,7 +52,7 @@
                                         <Button Text="{Binding ActionText}" IsEnabled="{Binding CanUseAction}"
                                                 CommandParameter="{Binding .}" Clicked="OnWorldActionClicked"
                                                 BackgroundColor="#7367F0" TextColor="White" CornerRadius="10" />
-                                        <Button Grid.Column="1" Text="⋯" WidthRequest="44" IsEnabled="{Binding HasDownloads}"
+                                        <Button Grid.Column="1" Text="⋯" WidthRequest="44"
                                                 CommandParameter="{Binding .}" Clicked="OnWorldManageClicked" SemanticProperties.Description="{loc:Text ManageCollection}"
                                                 BackgroundColor="#252C45" TextColor="White" CornerRadius="10"
                                                 AutomationId="ManageWorldButton" />
