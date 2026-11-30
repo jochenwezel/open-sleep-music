@@ -1,6 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
 
 using CommunityToolkit.Maui;
+#if WINDOWS
+using Microsoft.Maui.LifecycleEvents;
+#endif
 
 namespace OpenSleepMusic.App;
 
@@ -17,6 +20,14 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
+
+#if WINDOWS
+		// Use the generated ICO for the native window and taskbar, independently
+		// of the icon Windows obtains from the executable or launch host.
+		builder.ConfigureLifecycleEvents(events => events.AddWindows(windows =>
+			windows.OnWindowCreated(window =>
+				window.AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "appicon.ico")))));
+#endif
 
 #if DEBUG
 		builder.Logging.AddDebug();

@@ -2,6 +2,24 @@
 
 These device checks complement the automated Core tests. Run them on Windows and Android.
 
+## Windows window and taskbar icon
+
+1. Build or publish Windows from clean image outputs. Verify that `appicon.ico`
+   is present beside the EXE and depicts the project's bear/moon artwork. Check
+   the EXE's embedded icon as well; an old generic .NET icon in incremental image
+   outputs must not be mistaken for the current source artwork. Clean the Windows
+   build outputs if image caches were retained from an older icon.
+2. Launch the Windows app and check the taskbar button, window preview and title
+   bar. The window explicitly loads the generated ICO when it is created.
+3. Repeat from an extracted Windows publish folder, independently of the current
+   working directory. Keep the ICO in the distributed archive.
+
+On 30 November 2026, the Windows and Android Release builds passed. The stale
+local Windows image cache was regenerated, and the icon extracted from the new
+EXE was visually verified to show the bear/moon artwork. The copied ICO matched
+the generated file. This resource inspection does not replace the live-window
+checks above or update an already running older instance.
+
 ## App feedback email
 
 1. Mark a title and open **Katalog-Feedback teilen**. Verify the summary names
