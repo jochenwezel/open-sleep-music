@@ -19,13 +19,13 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Grid Padding="8" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="3" Opacity="{Binding Opacity}">
-                        <Label Text="{Binding LocalTrack.Track.Title}" TextColor="#F7F3FF" LineBreakMode="TailTruncation" />
-                        <Label Grid.Row="1" Text="{Binding LocalTrack.Track.Creator}" FontSize="11" TextColor="#9E9AAF" LineBreakMode="TailTruncation" />
-                        <Button Grid.Column="1" Grid.RowSpan="2" Text="{Binding FavoriteGlyph}" FontSize="20" WidthRequest="40" HeightRequest="38" Padding="0"
+                        <Label Text="{Binding Track.Title}" TextColor="#F7F3FF" LineBreakMode="TailTruncation" />
+                        <Label Grid.Row="1" Text="{Binding Subtitle}" FontSize="11" TextColor="#9E9AAF" LineBreakMode="TailTruncation" />
+                        <Button Grid.Column="1" Grid.RowSpan="2" Text="{Binding FavoriteGlyph}" IsVisible="{Binding IsDownloaded}" FontSize="20" WidthRequest="40" HeightRequest="38" Padding="0"
                                 CommandParameter="{Binding .}" Clicked="OnFavoriteClicked" BackgroundColor="Transparent" TextColor="{Binding FavoriteColor}" SemanticProperties.Description="{loc:Text Favorite}" />
                         <Button Grid.Column="2" Grid.RowSpan="2" Text="ⓘ" FontSize="16" WidthRequest="40" HeightRequest="38" Padding="0"
                                 CommandParameter="{Binding .}" Clicked="OnDetailsClicked" BackgroundColor="Transparent" TextColor="#9E9AAF" SemanticProperties.Description="{loc:Text TrackInfo}" />
-                        <Label Grid.Column="3" Grid.RowSpan="2" Text="▶" TextColor="#8A7FFF" VerticalOptions="Center" Margin="3,0,0,0" />
+                        <Label Grid.Column="3" Grid.RowSpan="2" Text="▶" IsVisible="{Binding IsDownloaded}" TextColor="#8A7FFF" VerticalOptions="Center" Margin="3,0,0,0" />
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

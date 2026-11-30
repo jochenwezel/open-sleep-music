@@ -319,6 +319,15 @@ public partial class ImmersivePlayerPage : ContentPage
 
     private void OnSceneTapped(object? sender, TappedEventArgs e)
     {
+        if (VolumeButton.IsVisible && e.GetPosition(VolumeButton) is { } buttonPoint &&
+            new Rect(0, 0, VolumeButton.Width, VolumeButton.Height).Contains(buttonPoint)) return;
+        if (_volumeOverlay.IsVisible)
+        {
+            if (e.GetPosition(_volumeOverlay) is { } overlayPoint &&
+                !new Rect(0, 0, _volumeOverlay.Width, _volumeOverlay.Height).Contains(overlayPoint))
+                _volumeOverlay.Hide();
+            return;
+        }
         _controlsVisible = !_controlsVisible;
         foreach (var button in TopBar.Children.OfType<Button>())
             button.IsVisible = _controlsVisible;
@@ -332,7 +341,7 @@ public partial class ImmersivePlayerPage : ContentPage
     private void OnNextClicked(object? sender, EventArgs e) => _owner.ImmersiveMove(_worldId, 1);
     private void OnFavoriteClicked(object? sender, EventArgs e) { _owner.ImmersiveToggleFavorite(_worldId); RefreshState(); }
     private void OnBlockClicked(object? sender, EventArgs e) { _owner.ImmersiveToggleBlocked(_worldId); RefreshState(); }
-    private void OnVolumeClicked(object? sender, EventArgs e) => _volumeOverlay.Show();
+    private void OnVolumeClicked(object? sender, EventArgs e) => _volumeOverlay.Toggle();
     private async void OnTrackListClicked(object? sender, EventArgs e) =>
         await _owner.OpenImmersiveCollectionTracksAsync(_worldId);
     private async void OnTitleTapped(object? sender, TappedEventArgs e) => await _owner.OpenCurrentTrackDetailsAsync(_worldId);

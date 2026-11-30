@@ -9,6 +9,7 @@ internal sealed class VolumeOverlayView : ContentView
     private readonly Slider _systemSlider;
     private CancellationTokenSource? _hideCancellation;
     private bool _subscribed;
+    private bool _openedManually;
 
     public VolumeOverlayView()
     {
@@ -20,11 +21,15 @@ internal sealed class VolumeOverlayView : ContentView
         ZIndex = 100;
 
         _appSlider = NewSlider();
+        SemanticProperties.SetDescription(_appSlider, AppText.Get("AppVolume"));
         _appSlider.Value = AppVolumeBridge.Volume;
         _appSlider.ValueChanged += (_, args) =>
         {
             if (Math.Abs(AppVolumeBridge.Volume - args.NewValue) > .001) AppVolumeBridge.Set(args.NewValue);
         };
+#if IOS || MACCATALYST
+        Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Slider.SetUpdateOnTap(_appSlider, true);
+#endif
         _systemSlider = NewSlider();
         _systemSlider.Value = SystemVolumeSnapshot.Value;
         _systemSlider.IsEnabled = false;
@@ -72,7 +77,7 @@ internal sealed class VolumeOverlayView : ContentView
         SystemVolumeSnapshot.Changed -= OnSystemVolumeChanged;
         SystemVolumeSnapshot.OverlayRequested -= OnOverlayRequested;
         AppVolumeBridge.Changed -= OnAppVolumeChanged;
-        _hideCancellation?.Cancel();
+        Hide();
         _subscribed = false;
     }
 
@@ -83,23 +88,47 @@ internal sealed class VolumeOverlayView : ContentView
         _systemSlider.Value = volume;
     });
 
-    private void OnOverlayRequested(object? sender, EventArgs e) => Dispatcher.Dispatch(ShowTemporarily);
-
-    public void Show()
+    private void OnOverlayRequested(object? sender, EventArgs e) => Dispatcher.Dispatch(() =>
     {
+        if (_subscribed && !_openedManually) ShowTemporarily();
+    });
+
+    public void Toggle()
+    {
+        if (_openedManually)
+        {
+            Hide();
+            return;
+        }
+
+        _openedManually = true;
+        CancelAutoHide();
         SystemVolumeSnapshot.Refresh();
         _appSlider.Value = AppVolumeBridge.Volume;
         _systemSlider.Value = SystemVolumeSnapshot.Value;
-        ShowTemporarily();
+        IsVisible = true;
+    }
+
+    public void Hide()
+    {
+        _openedManually = false;
+        CancelAutoHide();
+        IsVisible = false;
     }
 
     private void ShowTemporarily()
     {
         IsVisible = true;
-        _hideCancellation?.Cancel();
-        _hideCancellation?.Dispose();
+        CancelAutoHide();
         _hideCancellation = new CancellationTokenSource();
         _ = HideLaterAsync(_hideCancellation.Token);
+    }
+
+    private void CancelAutoHide()
+    {
+        _hideCancellation?.Cancel();
+        _hideCancellation?.Dispose();
+        _hideCancellation = null;
     }
 
     private async Task HideLaterAsync(CancellationToken token)
@@ -107,7 +136,10 @@ internal sealed class VolumeOverlayView : ContentView
         try
         {
             await Task.Delay(TimeSpan.FromSeconds(2), token);
-            Dispatcher.Dispatch(() => IsVisible = false);
+            Dispatcher.Dispatch(() =>
+            {
+                if (!token.IsCancellationRequested) Hide();
+            });
         }
         catch (OperationCanceledException) { }
     }

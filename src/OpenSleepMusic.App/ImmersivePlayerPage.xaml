@@ -25,7 +25,7 @@
                 <Button Text="‹" Clicked="OnBackClicked" BackgroundColor="#99252C45" TextColor="White" AutomationId="ImmersiveBackButton" SemanticProperties.Description="{loc:Text Back}" />
                 <Button Grid.Column="1" x:Name="FavoriteButton" Text="☆" FontSize="22" Clicked="OnFavoriteClicked" BackgroundColor="#99252C45" TextColor="#F4C95D" SemanticProperties.Description="{loc:Text Favorite}" />
                 <Button Grid.Column="3" x:Name="BlockButton" Text="⊘" Clicked="OnBlockClicked" BackgroundColor="#99502B43" TextColor="White" />
-                <Button Grid.Column="4" Text="🔊" Clicked="OnVolumeClicked" BackgroundColor="#99252C45" TextColor="White" SemanticProperties.Description="{loc:Text Volume}" />
+                <Button Grid.Column="4" x:Name="VolumeButton" Text="🔊" Clicked="OnVolumeClicked" BackgroundColor="#99252C45" TextColor="White" SemanticProperties.Description="{loc:Text Volume}" />
                 <Button Grid.Column="5" x:Name="TrackListButton" Text="☷" Clicked="OnTrackListClicked"
                         BackgroundColor="#99252C45" TextColor="White" />
                 <Label Grid.Row="1" Grid.ColumnSpan="6" x:Name="TitleLabel" Text="–" FontSize="18"

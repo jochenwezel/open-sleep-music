@@ -6,30 +6,38 @@ namespace OpenSleepMusic.App;
 
 public partial class TrackDetailsPage : ContentPage
 {
-    private readonly LocalLibraryTrack _localTrack;
+    private readonly AudioTrack _track;
     private readonly AppStateStore _stateStore;
     private readonly AudioTrack? _backgroundTrack;
-    internal string WorldId => _localTrack.SleepWorld.Id;
+    internal string WorldId { get; }
+    internal bool IsDownloaded { get; }
 
     public event EventHandler? PreferenceChanged;
 
     internal TrackDetailsPage(LocalLibraryTrack localTrack, AppStateStore stateStore,
         IReadOnlyList<SleepWorld> catalog)
+        : this(localTrack.Track, localTrack.SleepWorld, stateStore, catalog, localTrack.FilePath)
+    {
+    }
+
+    internal TrackDetailsPage(AudioTrack track, SleepWorld world, AppStateStore stateStore,
+        IReadOnlyList<SleepWorld> catalog, string? localFilePath)
     {
         InitializeComponent();
-        _localTrack = localTrack;
+        _track = track;
         _stateStore = stateStore;
-        _backgroundTrack = BackgroundAudioCatalog.Resolve(localTrack.Track, catalog);
-        var track = localTrack.Track;
+        _backgroundTrack = BackgroundAudioCatalog.Resolve(track, catalog);
+        WorldId = world.Id;
+        IsDownloaded = localFilePath is not null;
         TitleLabel.Text = track.Title;
         CreatorLabel.Text = track.Creator;
-        WorldLabel.Text = AppText.WorldName(localTrack.SleepWorld.Id, localTrack.SleepWorld.Name);
+        WorldLabel.Text = AppText.WorldName(world.Id, world.Name);
         DurationLabel.Text = FormatDuration(TimeSpan.FromSeconds(track.PlaybackDurationSeconds));
         InstrumentationLabel.Text = track.Instrumentation is { Count: > 0 }
             ? string.Join(", ", track.Instrumentation.Select(AppText.InstrumentName))
             : AppText.Pick("Nicht angegeben", "Not specified");
         LicenseLabel.Text = track.License;
-        if (localTrack.SleepWorld.Id == "preselection")
+        if (world.Id == "preselection")
         {
             LicenseHelpLabel.Text = track.LicenseReviewStatus == "verified" ? AppText.Pick(
                 "Vorauswahl: Die Quellenfreigabe der Aufnahme wurde geprüft. Die Prüfung der Schlaf-Eignung und die Freigabe für eine produktive Sammlung erfolgen separat.",
@@ -40,9 +48,10 @@ public partial class TrackDetailsPage : ContentPage
                 ? AppText.Pick("Lizenz geprüft", "License reviewed")
                 : AppText.Pick("Prüfung offen", "Review pending"));
         }
-        FileLabel.Text = localTrack.FilePath;
+        FileLabel.Text = localFilePath ?? AppText.Pick("Nicht heruntergeladen", "Not downloaded");
+        PreferenceButtons.IsVisible = IsDownloaded;
         SetBackgroundAttribution();
-        UpdatePreferenceButtons();
+        if (IsDownloaded) UpdatePreferenceButtons();
     }
 
     private void SetBackgroundAttribution()
@@ -82,10 +91,10 @@ public partial class TrackDetailsPage : ContentPage
         await Navigation.PopModalAsync();
 
     private async void OnSourceClicked(object? sender, EventArgs e) =>
-        await OpenUriAsync(_localTrack.Track.SourcePageUri);
+        await OpenUriAsync(_track.SourcePageUri);
 
     private async void OnLicenseClicked(object? sender, EventArgs e) =>
-        await OpenUriAsync(_localTrack.Track.LicenseUri);
+        await OpenUriAsync(_track.LicenseUri);
 
     private async void OnBackgroundSourceClicked(object? sender, EventArgs e)
     {
@@ -99,8 +108,8 @@ public partial class TrackDetailsPage : ContentPage
 
     private void OnBlockClicked(object? sender, EventArgs e)
     {
-        var worldId = _localTrack.SleepWorld.Id;
-        var trackId = _localTrack.Track.Id;
+        var worldId = WorldId;
+        var trackId = _track.Id;
         _stateStore.SetBlocked(worldId, trackId, !_stateStore.IsBlocked(worldId, trackId));
         UpdatePreferenceButtons();
         PreferenceChanged?.Invoke(this, EventArgs.Empty);
@@ -111,8 +120,8 @@ public partial class TrackDetailsPage : ContentPage
 
     private void OnFavoriteClicked(object? sender, EventArgs e)
     {
-        var worldId = _localTrack.SleepWorld.Id;
-        var trackId = _localTrack.Track.Id;
+        var worldId = WorldId;
+        var trackId = _track.Id;
         _stateStore.SetFavorite(worldId, trackId, !_stateStore.IsFavorite(worldId, trackId));
         UpdatePreferenceButtons();
         PreferenceChanged?.Invoke(this, EventArgs.Empty);
@@ -123,8 +132,8 @@ public partial class TrackDetailsPage : ContentPage
 
     private void UpdatePreferenceButtons()
     {
-        var worldId = _localTrack.SleepWorld.Id;
-        var trackId = _localTrack.Track.Id;
+        var worldId = WorldId;
+        var trackId = _track.Id;
         FavoriteButton.Text = _stateStore.IsFavorite(worldId, trackId)
             ? $"★ {AppText.Get("Favorite")}" : (AppText.IsGerman ? "☆ Favorisieren" : "☆ Add favorite");
         BlockButton.Text = _stateStore.IsBlocked(worldId, trackId) ? AppText.Get("Unblock") : AppText.Get("Block");
