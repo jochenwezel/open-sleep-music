@@ -72,6 +72,10 @@ public partial class MainPage : ContentPage
     private bool _isOpeningWorld;
 #if !ANDROID
     private CancellationTokenSource? _sleepFadeCancellation;
+    private readonly ManualPlaybackFade _manualFade = new();
+    private Microsoft.Maui.Dispatching.IDispatcherTimer? _manualFadeTimer;
+    private bool _manualFadeInPending;
+    private double _sleepFadeFactor = 1;
 #endif
 
     public MainPage()
@@ -932,9 +936,11 @@ public partial class MainPage : ContentPage
             userInitiated,
             item => ResolveBackgroundSource(item.Track, item.SleepWorld.Id));
 #else
+        CancelDesktopManualFade(userInitiated && autoPlay ? 0 : 1);
+        if (userInitiated) CancelDesktopSleepFade();
+        _manualFadeInPending = userInitiated && autoPlay;
         _backgroundPlayer.Configure(ResolveBackgroundSource(track.Track, track.SleepWorld.Id), startPositionSeconds);
-        _backgroundPlayer.SetVolume(VolumeSlider.Value);
-        Player.Volume = PlaybackVolume.ApplyGain(VolumeSlider.Value, track.Track.VolumeGain);
+        ApplyDesktopVolume();
         Player.Speed = track.Track.PlaybackSpeed;
         if (_loadedTrackId == track.Track.Id)
         {
@@ -959,20 +965,19 @@ public partial class MainPage : ContentPage
     private TimeSpan CurrentMediaDuration() => PlaybackTimeline.ResolveMediaDuration(
         Player.Duration, _currentTrack?.Track.DurationSeconds ?? 0);
 
+#if !ANDROID
     private async Task SeekAndPlayAsync(double positionSeconds, bool autoPlay = true)
     {
-#if !ANDROID
         _backgroundPlayer.SeekForMainPosition(positionSeconds);
-#endif
         try
         {
             await Player.SeekTo(PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(positionSeconds), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
-            if (autoPlay) Player.Play();
+            if (autoPlay && _shouldContinuePlayback) PlayDesktop();
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
-            if (autoPlay) Player.Play();
+            if (autoPlay && _shouldContinuePlayback) PlayDesktop();
         }
     }
 
@@ -986,9 +991,9 @@ public partial class MainPage : ContentPage
             {
                 await Player.SeekTo(PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(seekTo), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
             }
-            if (_playWhenMediaOpens)
+            if (_playWhenMediaOpens && _shouldContinuePlayback)
             {
-                Player.Play();
+                PlayDesktop();
             }
         }
         catch (Exception exception)
@@ -1000,6 +1005,8 @@ public partial class MainPage : ContentPage
             _playWhenMediaOpens = false;
         }
     }
+
+#endif
 
     private void OnPlayPauseClicked(object? sender, EventArgs e)
     {
@@ -1021,7 +1028,7 @@ public partial class MainPage : ContentPage
             PlayTrack(_currentTrack, userInitiated: true, startPositionSeconds: _resumePositionSeconds);
         }
 #if ANDROID
-        else if (AndroidPlaybackBridge.Snapshot.IsPlaying)
+        else if (AndroidPlaybackBridge.Snapshot.IsPlaybackRequested)
         {
             _shouldContinuePlayback = false;
             AndroidPlaybackBridge.Pause();
@@ -1030,6 +1037,14 @@ public partial class MainPage : ContentPage
         }
         else
         {
+            if (AndroidPlaybackBridge.Snapshot.IsPausing)
+            {
+                _shouldContinuePlayback = true;
+                StartConfiguredSleepTimerIfNeeded();
+                UpdateAndroidSettings();
+                AndroidPlaybackBridge.Play();
+                return;
+            }
             // A retained page is not proof that the native service/player survived.
             // Rebuild the queue and player while preserving this collection's position.
             var snapshot = AndroidPlaybackBridge.Snapshot;
@@ -1037,17 +1052,36 @@ public partial class MainPage : ContentPage
             PlayTrack(_currentTrack, userInitiated: true, startPositionSeconds: position);
         }
 #else
-        else if (Player.CurrentState == MediaElementState.Playing)
+        else if (_shouldContinuePlayback)
         {
             _shouldContinuePlayback = false;
-            Player.Pause();
+            _playWhenMediaOpens = false;
+            _manualFadeInPending = false;
+            if (Player.CurrentState == MediaElementState.Playing)
+            {
+                var level = _manualFade.Factor * _sleepFadeFactor;
+                CancelDesktopManualFade(level);
+                CancelDesktopSleepFade();
+                _manualFade.FadeOut();
+                StartDesktopManualFadeTimer();
+            }
+            else
+            {
+                Player.Pause();
+                CancelDesktopManualFade();
+            }
             PlayPauseButton.Text = "▶";
             PersistPlaybackSnapshot(force: true);
         }
         else
         {
             _shouldContinuePlayback = true;
-            Player.Play();
+            var level = Player.CurrentState == MediaElementState.Playing ? _manualFade.Factor * _sleepFadeFactor : 0;
+            CancelDesktopManualFade(level);
+            CancelDesktopSleepFade();
+            StartConfiguredSleepTimerIfNeeded();
+            _manualFadeInPending = true;
+            PlayDesktop();
             PlayPauseButton.Text = "⏸";
         }
 #endif
@@ -1143,6 +1177,10 @@ public partial class MainPage : ContentPage
             || _consecutivePlaybackFailures >= Math.Min(MaximumAutomaticFailureSkips, _activeLibrary.Count))
         {
             _shouldContinuePlayback = false;
+#if !ANDROID
+            CancelDesktopManualFade();
+            CancelDesktopSleepFade();
+#endif
             Player.Stop();
             PlayPauseButton.Text = "▶";
             StatusLabel.Text = AppText.Pick("Mehrere Titel konnten nicht wiedergegeben werden. Bitte einen anderen Titel auswählen.", "Several tracks could not be played. Please select another track.");
@@ -1158,13 +1196,14 @@ public partial class MainPage : ContentPage
 #if !ANDROID
         if (!(e.NewState == MediaElementState.Stopped && _shouldContinuePlayback))
             _backgroundPlayer.SetPlaying(e.NewState == MediaElementState.Playing);
-        if (!_shouldContinuePlayback) _backgroundPlayer.SetPlaying(false);
+        if (!_shouldContinuePlayback && !_manualFade.IsPausing) _backgroundPlayer.SetPlaying(false);
+        if (e.NewState == MediaElementState.Playing) StartPendingDesktopFadeIn();
 #endif
         if (e.NewState == MediaElementState.Playing)
         {
             _isTrackTransitioning = false;
             _consecutivePlaybackFailures = 0;
-            PlayPauseButton.Text = "⏸";
+            PlayPauseButton.Text = _shouldContinuePlayback ? "⏸" : "▶";
         }
         else if (e.NewState is MediaElementState.Paused or MediaElementState.Stopped)
         {
@@ -1174,7 +1213,7 @@ public partial class MainPage : ContentPage
                 PersistPlaybackSnapshot(force: true);
             }
         }
-        UpdateWorldPlaybackState(e.NewState == MediaElementState.Playing);
+        UpdateWorldPlaybackState(e.NewState == MediaElementState.Playing && _shouldContinuePlayback);
     }
 
     private void UpdateWorldPlaybackState(bool isPlaying)
@@ -1312,8 +1351,7 @@ public partial class MainPage : ContentPage
     private void OnVolumeChanged(object? sender, ValueChangedEventArgs e)
     {
 #if !ANDROID
-        Player.Volume = PlaybackVolume.ApplyGain(e.NewValue, _currentTrack?.Track.VolumeGain ?? 1);
-        _backgroundPlayer.SetVolume(e.NewValue);
+        ApplyDesktopVolume();
 #endif
         VolumeLabel.Text = $"{e.NewValue:P0}";
         if (!_restoringControls)
@@ -1453,11 +1491,11 @@ public partial class MainPage : ContentPage
     {
 #if ANDROID
         var snapshot = AndroidPlaybackBridge.Snapshot;
-        var isPlaying = snapshot.IsPlaying;
+        var isPlaying = snapshot.IsPlaybackRequested;
         var position = snapshot.Position;
         var duration = snapshot.Duration;
 #else
-        var isPlaying = Player.CurrentState == MediaElementState.Playing;
+        var isPlaying = Player.CurrentState == MediaElementState.Playing && _shouldContinuePlayback;
         var speed = _currentTrack?.Track.PlaybackSpeed ?? 1;
         var position = PlaybackTimeline.ToPlaybackTime(Player.Position, speed, _currentTrack?.Track.StartOffsetMilliseconds ?? 0);
         var duration = PlaybackTimeline.Duration(CurrentMediaDuration(), speed, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, _currentTrack?.Track.EndOffsetMilliseconds ?? 0);
@@ -1873,6 +1911,8 @@ public partial class MainPage : ContentPage
 #if ANDROID
         AndroidPlaybackBridge.Stop();
 #else
+        CancelDesktopManualFade();
+        CancelDesktopSleepFade();
         Player.Stop();
         Player.Source = null;
         _backgroundPlayer.Stop();
@@ -1895,23 +1935,91 @@ public partial class MainPage : ContentPage
     }
 
 #if !ANDROID
+    private void ApplyDesktopVolume()
+    {
+        var factor = _manualFade.Factor * _sleepFadeFactor;
+        Player.Volume = PlaybackVolume.ApplyGain(VolumeSlider.Value, _currentTrack?.Track.VolumeGain ?? 1) * factor;
+        _backgroundPlayer.SetVolume(VolumeSlider.Value, factor);
+    }
+
+    private void PlayDesktop()
+    {
+        ApplyDesktopVolume();
+        Player.Play();
+        // A same-track seek/resume need not raise another Playing state event.
+        if (Player.CurrentState == MediaElementState.Playing) StartPendingDesktopFadeIn();
+    }
+
+    private void StartPendingDesktopFadeIn()
+    {
+        if (!_manualFadeInPending || !_shouldContinuePlayback) return;
+        _manualFadeInPending = false;
+        _manualFade.FadeIn();
+        StartDesktopManualFadeTimer();
+    }
+
+    private void StartDesktopManualFadeTimer()
+    {
+        if (_manualFadeTimer is null)
+        {
+            _manualFadeTimer = Dispatcher.CreateTimer();
+            _manualFadeTimer.Interval = TimeSpan.FromMilliseconds(20);
+            _manualFadeTimer.IsRepeating = true;
+            _manualFadeTimer.Tick += (_, _) =>
+            {
+                var pause = _manualFade.Advance();
+                ApplyDesktopVolume();
+                if (pause)
+                {
+                    Player.Pause();
+                    _backgroundPlayer.SetPlaying(false);
+                    PersistPlaybackSnapshot(force: true);
+                    CancelDesktopManualFade();
+                }
+                if (!_manualFade.IsActive) _manualFadeTimer.Stop();
+            };
+        }
+        ApplyDesktopVolume();
+        _manualFadeTimer.Start();
+    }
+
+    private void CancelDesktopManualFade(double factor = 1)
+    {
+        _manualFadeTimer?.Stop();
+        _manualFade.Reset(factor);
+        _manualFadeInPending = false;
+        ApplyDesktopVolume();
+    }
+
+    private void CancelDesktopSleepFade()
+    {
+        _sleepFadeCancellation?.Cancel();
+        _sleepFadeCancellation?.Dispose();
+        _sleepFadeCancellation = null;
+        _sleepFadeFactor = 1;
+        ApplyDesktopVolume();
+    }
+
     private async Task FadeOutAndPauseDesktopAsync()
     {
+        // A user pause already in progress finishes its shorter manual fade.
+        if (_manualFade.IsPausing) return;
+        CancelDesktopManualFade(_manualFade.Factor);
         _sleepFadeCancellation?.Cancel();
         _sleepFadeCancellation?.Dispose();
         _sleepFadeCancellation = new CancellationTokenSource();
         var token = _sleepFadeCancellation.Token;
-        var configuredVolume = PlaybackVolume.ApplyGain(VolumeSlider.Value, _currentTrack?.Track.VolumeGain ?? 1);
         try
         {
             const int steps = 30;
             for (var step = 1; step <= steps; step++)
             {
                 token.ThrowIfCancellationRequested();
-                Player.Volume = SleepTimerDisplay.FadeVolume(configuredVolume, step / (double)steps);
-                _backgroundPlayer.SetVolume(VolumeSlider.Value, 1 - step / (double)steps);
+                _sleepFadeFactor = 1 - step / (double)steps;
+                ApplyDesktopVolume();
                 await Task.Delay(TimeSpan.FromMilliseconds(100), token);
             }
+            token.ThrowIfCancellationRequested();
             Player.Pause();
         }
         catch (OperationCanceledException)
@@ -1919,8 +2027,12 @@ public partial class MainPage : ContentPage
         }
         finally
         {
-            Player.Volume = PlaybackVolume.ApplyGain(VolumeSlider.Value, _currentTrack?.Track.VolumeGain ?? 1);
-            _backgroundPlayer.SetVolume(VolumeSlider.Value, 1);
+            if (!token.IsCancellationRequested)
+            {
+                _sleepFadeFactor = 1;
+                _manualFade.Reset();
+                ApplyDesktopVolume();
+            }
         }
     }
 #endif
@@ -1990,11 +2102,11 @@ public partial class MainPage : ContentPage
             UpdateNowPlayingDetails();
             UpdateNextTrack();
         }
-        _shouldContinuePlayback = snapshot.IsPlaying;
+        _shouldContinuePlayback = snapshot.IsPlaybackRequested;
         if (_currentTrack is { } current)
             _resumePositionSeconds = snapshot.ResumePositionFor(current.Track.Id, current.SleepWorld.Id, _resumePositionSeconds);
-        PlayPauseButton.Text = snapshot.IsPlaying ? "⏸" : "▶";
-        UpdateWorldPlaybackState(snapshot.IsPlaying);
+        PlayPauseButton.Text = snapshot.IsPlaybackRequested ? "⏸" : "▶";
+        UpdateWorldPlaybackState(snapshot.IsPlaybackRequested);
         if (snapshot.Error is not null)
         {
             StatusLabel.Text = AppText.Pick("Dieser Titel konnte nicht wiedergegeben werden; der nächste Titel wird geöffnet.", "This track could not be played; opening the next track.");

@@ -5,6 +5,19 @@ namespace OpenSleepMusic.Core.Tests;
 public sealed class PlaybackResumeTests
 {
     [Theory]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, true, false, true)]
+    [InlineData(true, false, false, true)]
+    public void ControlsFollowThePauseRequestWhileAudioMayStillBeFading(
+        bool playing, bool preparing, bool pausing, bool requested)
+    {
+        var snapshot = new PlaybackSnapshot("song", playing, TimeSpan.Zero,
+            TimeSpan.FromMinutes(1), IsPreparing: preparing, IsPausing: pausing);
+        Assert.Equal(playing, snapshot.IsPlaying);
+        Assert.Equal(requested, snapshot.IsPlaybackRequested);
+    }
+
+    [Theory]
     [InlineData("song", "world", false, 120, 42)]
     [InlineData("song", null, false, 120, 42)]
     [InlineData("song", "other-world", false, 120, 17)]

@@ -20,6 +20,42 @@ EXE was visually verified to show the bear/moon artwork. The copied ICO matched
 the generated file. This resource inspection does not replace the live-window
 checks above or update an already running older instance.
 
+## Manual play and pause fades
+
+Manual starts/resumes fade in over **800 ms**; manual pauses fade out over
+**800 ms**, then pause the primary and optional background players. The common
+`ManualPlaybackFade` envelope uses elapsed monotonic time rather than counting
+dispatcher ticks. Playback controls follow the requested pause immediately,
+while Android's actual-playing snapshot retains screen/CPU wake behavior until
+the audio has finished fading. Explicit Stop, service teardown, child-mode
+restrictions and headphone disconnection still stop/pause immediately.
+
+1. Start a downloaded track, pause, and resume from both the main controls and
+   immersive dialog. Check both ramps by listening, including mixed backgrounds.
+   A prepared player must start at silence before its manual fade-in begins.
+2. Press Play during fade-out, and Pause during fade-in. Reverse from the current
+   envelope level; an older transition must never pause a newer Play request.
+   Repeated explicit Pause commands must not restart the 800-ms countdown.
+3. Change app volume during either fade. Retain the fade factor, per-track gain
+   clamp and background balance; do not save a temporary faded volume as the
+   user's app-volume setting.
+4. Repeat via Android notification/media controls. Stop or destroy the service
+   during a fade and wait: no delayed fade callback may alter a later session.
+   Recheck long-pause/service-loss recovery and manual pause before focus gain.
+5. Timer expiry retains its three-second fade and expired-deadline guard. Android
+   transient audio-focus loss/recovery retains its separate short fades. Track
+   completion during a requested manual pause must not start another track.
+
+On 6 December 2026, 340 Core tests and Windows/Android Release builds passed.
+The separate Android emulator test package measured 820 ms from requested fade-out
+to paused state, with 802 ms of listening-position advancement during that fade.
+Dialog resume, reversal during fade-out, repeated Pause and Stop cancellation
+passed without restarting the dialog or process. The clock-controlled Core tests
+cover fade-in, fade-out, reversal, cancellation and exact 800-ms boundaries.
+The existing native service-loss, overnight-deadline and audio-focus recovery
+regression checks also passed after this change.
+These checks do not constitute a physical-device listening approval.
+
 ## App feedback email
 
 1. Mark a title and open **Katalog-Feedback teilen**. Verify the summary names

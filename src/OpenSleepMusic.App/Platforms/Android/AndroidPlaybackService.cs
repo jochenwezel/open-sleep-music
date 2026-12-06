@@ -44,6 +44,9 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
     private int _consecutiveFailures;
     private CancellationTokenSource? _fadeCancellation;
     private CancellationTokenSource? _sleepFadeCancellation;
+    private readonly ManualPlaybackFade _manualFade = new();
+    private Timer? _manualFadeTimer;
+    private bool _fadeInWhenPrepared;
 
     public override void OnCreate()
     {
@@ -80,7 +83,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
                 Load(intent);
                 break;
             case AndroidPlaybackBridge.ActionToggle:
-                if (IsPlaying()) Pause(userInitiated: true); else Play(userInitiated: true);
+                if (IsPlaying() && !_manualFade.IsPausing) Pause(userInitiated: true); else Play(userInitiated: true);
                 break;
             case AndroidPlaybackBridge.ActionPlay:
                 Play(userInitiated: true);
@@ -118,6 +121,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
     public override void OnDestroy()
     {
         ChildSafety.Control.Changed -= OnChildSafetyChanged;
+        CancelManualFade();
         CancelFade();
         CancelSleepFade();
         _timer?.Dispose();
@@ -129,7 +133,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
         _transitionWakeLock?.Dispose();
         _transitionWakeLock = null;
         ReleasePlayer();
-        AndroidPlaybackBridge.Publish(AndroidPlaybackBridge.Snapshot with { IsPlaying = false, IsPreparing = false });
+        AndroidPlaybackBridge.Publish(AndroidPlaybackBridge.Snapshot with { IsPlaying = false, IsPreparing = false, IsPausing = false });
         AbandonAudioFocus();
         if (_session is not null)
         {
@@ -160,6 +164,12 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
                 break;
             case AudioFocus.LossTransient:
                 _duckedForFocusLoss = false;
+                if (_manualFade.IsPausing)
+                {
+                    _resumeAfterFocusGain = false;
+                    Pause();
+                    break;
+                }
                 _resumeAfterFocusGain = IsPlaying();
                 if (_resumeAfterFocusGain)
                 {
@@ -219,7 +229,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
         CancelSleepFade();
         if (userInitiated) _sleepDeadline.Restart(null);
         ApplySettings(intent);
-        OpenCurrent(intent.GetDoubleExtra("position", 0), autoPlay: intent.GetBooleanExtra("autoPlay", true));
+        OpenCurrent(intent.GetDoubleExtra("position", 0), autoPlay: intent.GetBooleanExtra("autoPlay", true), fadeIn: userInitiated);
     }
 
     private void ApplySettings(Intent intent)
@@ -242,11 +252,13 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
         if (!IsCurrentCollectionAllowed()) StopPlayback();
     });
 
-    private void OpenCurrent(double positionSeconds = 0, bool autoPlay = true)
+    private void OpenCurrent(double positionSeconds = 0, bool autoPlay = true, bool fadeIn = false)
     {
         if (_queue.Count == 0) return;
         if (!IsCurrentCollectionAllowed()) { StopPlayback(); return; }
         var playWhenPrepared = autoPlay && !_sleepDeadline.HasElapsed;
+        CancelManualFade(playWhenPrepared && fadeIn ? 0 : 1);
+        _fadeInWhenPrepared = playWhenPrepared && fadeIn;
         if (playWhenPrepared) AcquireTransitionWakeLock(); else ReleaseTransitionWakeLock();
         ReleasePlayer();
         _startSeekPending = false;
@@ -328,7 +340,14 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
     {
         if (_queue.Count == 0) { StopPlayback(); return; }
         if (!IsCurrentCollectionAllowed()) { StopPlayback(); return; }
-        if (userInitiated) PrepareUserPlayback();
+        var wasPlaying = IsPlaying();
+        if (userInitiated)
+        {
+            var level = wasPlaying ? _manualFade.Factor * _fadeVolumeFactor * _duckVolumeFactor : 0;
+            CancelManualFade(level);
+            PrepareUserPlayback();
+            _fadeInWhenPrepared = true;
+        }
         if (_sleepDeadline.HasElapsed) return;
         _playWhenPrepared = true;
         if (!_playerPrepared || _startSeekPending)
@@ -352,6 +371,12 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
             // MediaPlayer now owns its playback wake lock; only preparation needs ours.
             ReleaseTransitionWakeLock();
             _backgroundPlayer.SetPlaying(true);
+            if (_fadeInWhenPrepared)
+            {
+                _fadeInWhenPrepared = false;
+                _manualFade.FadeIn();
+                StartManualFadeTimer();
+            }
             RegisterNoisyReceiver();
             StartPositionUpdates();
             UpdateStateAndNotification();
@@ -369,14 +394,27 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
     {
         if (userInitiated)
         {
+            if (_manualFade.IsPausing) return;
+            var level = _manualFade.Factor * _fadeVolumeFactor * _duckVolumeFactor;
+            CancelManualFade(level);
             ResetFocusRecovery();
             CancelSleepFade();
+            if (IsPlaying())
+            {
+                _playWhenPrepared = false;
+                _manualFade.FadeOut();
+                StartManualFadeTimer();
+                SaveSession(false, CurrentPositionMilliseconds());
+                UpdateStateAndNotification();
+                return;
+            }
         }
         _backgroundPlayer.SetPlaying(false);
         _playWhenPrepared = false;
         ReleaseTransitionWakeLock();
         try { if (IsPlaying()) _player!.Pause(); }
         catch (Exception exception) { Android.Util.Log.Warn("OpenSleepMusic", exception.Message); }
+        CancelManualFade();
         UnregisterNoisyReceiver();
         _positionTimer?.Dispose();
         _positionTimer = null;
@@ -416,6 +454,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
 
     private void StopPlayback()
     {
+        CancelManualFade();
         ReleaseTransitionWakeLock();
         CancelFade();
         CancelSleepFade();
@@ -535,6 +574,8 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
 
     private async Task FadeOutForTimerAsync()
     {
+        if (_manualFade.IsPausing) return;
+        CancelManualFade(_manualFade.Factor);
         _resumeAfterFocusGain = false;
         _playWhenPrepared = false;
         CancelFade();
@@ -550,6 +591,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
                 SetFadeVolume(1 - step / (double)steps);
                 await Task.Delay(TimeSpan.FromMilliseconds(100), token);
             }
+            token.ThrowIfCancellationRequested();
             Pause();
         }
         catch (System.OperationCanceledException)
@@ -577,6 +619,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
                 SetFadeVolume(1 - step / (double)steps);
                 await Task.Delay(TimeSpan.FromMilliseconds(50), token);
             }
+            token.ThrowIfCancellationRequested();
             Pause();
             _duckVolumeFactor = 1;
         }
@@ -679,7 +722,7 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
         PublishState();
         if (_queue.Count > 0)
         {
-            StartForeground(NotificationId, BuildNotification(IsPlaying()));
+            StartForeground(NotificationId, BuildNotification(IsPlaying() && !_manualFade.IsPausing));
         }
     }
 
@@ -693,15 +736,17 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
         {
             AndroidPlaybackBridge.Publish(new(item.Id, playing, TimeSpan.FromMilliseconds(position), TimeSpan.FromMilliseconds(duration),
                 WorldId: System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(item.Path)),
-                IsPreparing: _playWhenPrepared && (!_playerPrepared || _startSeekPending) && !_sleepDeadline.HasElapsed));
+                IsPreparing: _playWhenPrepared && (!_playerPrepared || _startSeekPending) && !_sleepDeadline.HasElapsed,
+                IsPausing: _manualFade.IsPausing));
             _session?.SetPlaybackState(new PlaybackState.Builder()!
                 .SetActions(PlaybackState.ActionPlay | PlaybackState.ActionPause | PlaybackState.ActionPlayPause |
                             PlaybackState.ActionSkipToNext | PlaybackState.ActionSkipToPrevious | PlaybackState.ActionSeekTo)!
-                .SetState(playing ? PlaybackStateCode.Playing : PlaybackStateCode.Paused, position, playing ? 1 : 0)!
+                .SetState(playing && !_manualFade.IsPausing ? PlaybackStateCode.Playing : PlaybackStateCode.Paused,
+                    position, playing && !_manualFade.IsPausing ? 1 : 0)!
                 .Build());
             if (save && (playing || DateTimeOffset.UtcNow - _lastSessionSaveUtc >= TimeSpan.FromSeconds(5)))
             {
-                SaveSession(playing, position);
+                SaveSession(playing && !_manualFade.IsPausing, position);
             }
         }
     }
@@ -954,12 +999,39 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
 
     private double EffectiveCurrentVolume() => CurrentVolume() * _duckVolumeFactor;
 
+    private void StartManualFadeTimer()
+    {
+        _manualFadeTimer?.Dispose();
+        SetPlayerVolume();
+        _manualFadeTimer = new Timer(_ => MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (!_manualFade.IsActive) return;
+            var pause = _manualFade.Advance();
+            SetPlayerVolume();
+            if (pause) Pause();
+            if (!_manualFade.IsActive)
+            {
+                _manualFadeTimer?.Dispose();
+                _manualFadeTimer = null;
+            }
+        }), null, TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(20));
+    }
+
+    private void CancelManualFade(double factor = 1)
+    {
+        _manualFadeTimer?.Dispose();
+        _manualFadeTimer = null;
+        _manualFade.Reset(factor);
+        _fadeInWhenPrepared = false;
+        SetPlayerVolume();
+    }
+
     private void SetPlayerVolume()
     {
-        var volume = (float)(EffectiveCurrentVolume() * _fadeVolumeFactor);
+        var volume = (float)(EffectiveCurrentVolume() * _fadeVolumeFactor * _manualFade.Factor);
         _player?.SetVolume(volume, volume);
         _backgroundPlayer.SetVolume(_volume * (_queue.Count == 0 ? 0 : _queue[_index].Background?.Volume ?? 0)
-            * _duckVolumeFactor * _fadeVolumeFactor * _backgroundEndFadeFactor);
+            * _duckVolumeFactor * _fadeVolumeFactor * _manualFade.Factor * _backgroundEndFadeFactor);
     }
 
     private void SetFadeVolume(double factor) { _fadeVolumeFactor = factor; SetPlayerVolume(); }
@@ -972,7 +1044,8 @@ internal sealed class AndroidPlaybackService : Service, AudioManager.IOnAudioFoc
         {
             if (intent?.Action == AudioManager.ActionAudioBecomingNoisy)
             {
-                owner.Pause(userInitiated: true);
+                owner.ResetFocusRecovery();
+                owner.Pause();
             }
         }
     }
