@@ -38,7 +38,8 @@ jobs:
         run: dotnet workload install maui-windows --version 10.0.400
       - name: Restore Windows app and Core
         run: |
-          dotnet restore src/OpenSleepMusic.App/OpenSleepMusic.App.csproj -p:TargetFramework=net10.0-windows10.0.19041.0 -p:RuntimeIdentifier=win-x64 -p:SelfContained=false
+          # Release enables ReadyToRun, which needs the runtime pack even for framework-dependent output.
+          dotnet restore src/OpenSleepMusic.App/OpenSleepMusic.App.csproj -p:TargetFramework=net10.0-windows10.0.19041.0 -p:Configuration=Release -p:RuntimeIdentifier=win-x64 -p:SelfContained=false
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet restore src/OpenSleepMusic.Core/OpenSleepMusic.Core.csproj
       - name: Publish unpackaged Windows app
