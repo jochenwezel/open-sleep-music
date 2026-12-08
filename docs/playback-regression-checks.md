@@ -243,6 +243,33 @@ were excluded from the normal application build.
 4. Navigate back to the collection list. Ambient animations must stop together with
    the player refresh timer; playback itself must continue.
 
+### Android system navigation in fullscreen
+
+1. With both three-button and gesture navigation, open the immersive player.
+   Status and navigation bars must disappear, leaving the app's Back button usable.
+2. Swipe inward from a system-bar edge. Android must reveal its bars temporarily;
+   they must hide again after Android's timeout without closing the player.
+   Immersive mode reduces accidental Home/quick-switch gestures while the bars
+   are hidden; it does not lock the device or prevent deliberate system navigation.
+3. Background and resume the app, rotate the device, and dismiss an Android
+   dialog. The visible immersive player must regain fullscreen without interrupting
+   playback or changing the existing screen-awake policy.
+4. Open the track list over the player, then return. System bars must be visible
+   in the list and hidden again in the player. Leave the player with its Back
+   button or Android Back: normal system navigation must be restored in the
+   collection overview. Repeat to check that no fullscreen state leaks between pages.
+
+Android references: [immersive system bars](https://developer.android.com/develop/ui/views/layout/immersive)
+and [Home/quick-switch gestures](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav).
+
+Verified on 2026-12-08 with an isolated Android 36 emulator test package in both
+navigation modes: the actual modal window reported both bars hidden with transient
+swipe behavior, and normal bars/behavior returned in the track list and overview.
+Rotation, native-dialog focus restoration, background/resume, and returning from
+the track list passed with playback and the screen-awake flag preserved. The
+temporary receiver was excluded from the normal Release manifest. Physical-device
+swipe behavior remains a manual check; this run inspected native window insets.
+
 ## Playback speed and seeking
 
 1. Play a catalog track whose `playbackSpeed` is `0.833333`.

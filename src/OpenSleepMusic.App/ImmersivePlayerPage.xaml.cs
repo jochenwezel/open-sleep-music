@@ -38,8 +38,8 @@ public partial class ImmersivePlayerPage : ContentPage
         _refreshTimer = Dispatcher.CreateTimer();
         _refreshTimer.Interval = TimeSpan.FromMilliseconds(500);
         _refreshTimer.IsRepeating = true;
-        Loaded += (_, _) => StartRefreshing();
-        Unloaded += (_, _) => StopRefreshing();
+        Loaded += (_, _) => { UpdateFullscreen(true); StartRefreshing(); };
+        Unloaded += (_, _) => { UpdateFullscreen(false); StopRefreshing(); };
         SizeChanged += (_, _) => ApplyResponsiveLayout();
     }
 
@@ -73,14 +73,24 @@ public partial class ImmersivePlayerPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        UpdateFullscreen(true);
         StartRefreshing();
     }
 
     protected override void OnDisappearing()
     {
+        UpdateFullscreen(false);
         StopRefreshing();
         base.OnDisappearing();
     }
+
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+        UpdateFullscreen(true);
+    }
+
+    partial void UpdateFullscreen(bool enabled);
 
     private void StartRefreshing()
     {
