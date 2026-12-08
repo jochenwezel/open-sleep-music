@@ -31,8 +31,9 @@ jobs:
         run: |
           $release = gh release view "$env:RELEASE_TAG" --json isPrerelease,publishedAt | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or -not $release.publishedAt) { throw 'Expected an existing published release.' }
+          $releaseDate = ([DateTimeOffset]$release.publishedAt).UtcDateTime.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
           "OpenSleepMusicPreview=$($release.isPrerelease.ToString().ToLowerInvariant())" >> $env:GITHUB_ENV
-          "OpenSleepMusicReleaseDate=$($release.publishedAt)" >> $env:GITHUB_ENV
+          "OpenSleepMusicReleaseDate=$releaseDate" >> $env:GITHUB_ENV
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
