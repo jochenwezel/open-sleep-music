@@ -350,5 +350,8 @@ bundle has not yet been uploaded or rolled out; Play Console access is pending.
   acceptance checks. The local emulator package uses the standard debug key,
   distinct from the Play upload and Google-managed app-signing keys.
 - [GitHub release v0.1.46](https://github.com/jochenwezel/open-sleep-music/releases/tag/v0.1.46)
-  is the Windows Preview distribution. It does not publish an Android APK or
-  imply availability of this update in Google Play.
+  provides the verified Windows Preview archive. Its
+  [packaging job](https://github.com/jochenwezel/open-sleep-music/actions/runs/48157072532)
+  passed; the downloaded ZIP's GitHub digest, assembly version 0.1.46.0,
+  required files and app icon were verified. It does not publish an Android APK
+  or imply availability of this update in Google Play.
