@@ -9,6 +9,11 @@ verified. Native Apple release builds, physical-device playback/download checks,
 Store screenshots/privacy declarations, Mac provisioning and the Mac notice
 publication remain open. No 0.1.47 package is publicly released yet.
 
+The Windows publish output identifies 0.1.47 and the tested application revision;
+the signed Android AAB is validated. Both remain local candidates. Play Console
+setup now has 8 of 12 tasks complete; content rating, target audience, Data safety
+and the Store listing remain open. See [Play status](google-play/README.md).
+
 Use the same tested application revision and marketing version for every
 platform. Other channels may ship while Apple review is pending, but overall
 release completion requires confirmed Apple availability; see

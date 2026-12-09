@@ -1,5 +1,30 @@
 # Google Play publication preparation
 
+## Stable 0.1.47 status, 9 December 2026
+
+The signed Stable candidate (version code 47) is built from application revision
+`e3b6612da563fe99e80d6f46e87b9f25a9b788bf`. Bundle validation, signature,
+ABI/16 KB alignment, permissions and packaged bilingual notices pass inspection.
+It has not been uploaded or rolled out. The active internal release remains
+0.1.46, visibly available to internal testers; production remains inactive.
+
+The Console setup checklist now shows **8 of 12** tasks complete. The following
+answers were saved for subsequent review: no advertising; no account or payment
+required for app access; not developed by or for a government; no financial
+features; and the sleep-management feature category. The last category appears
+as "Schlafanalyse" in the German form, but Google's
+[English definition](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en)
+expressly includes sounds to aid sleep. This classification does not assert
+that the app records or analyzes sleep, provides medical treatment, or improves
+intelligence. Child mode is optional and disabled on a fresh installation;
+reviewers can set their own local parent PIN without operator credentials.
+
+Content rating, target audience, Data safety and the Store listing still need
+completion. Saved declarations are not submitted review results. Reconcile
+these remaining steps with the exact production bundle before submitting the
+first public release. The older setup history below is not current completion
+evidence.
+
 Open Sleep Music is being prepared for publication by **CompuMaster** using an
 organization account. Account verification is pending, as reported by the
 maintainer on 29 October 2026. The app record was created in Play Console on
