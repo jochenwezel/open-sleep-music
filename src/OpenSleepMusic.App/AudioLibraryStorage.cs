@@ -27,7 +27,16 @@ internal sealed class AudioLibraryStorage
         if (AppInfo.Current.PackagingModel == AppPackagingModel.Packaged)
             return Path.Combine(Windows.Storage.ApplicationData.Current.LocalCacheFolder.Path, "Audio");
 #endif
+#if MACCATALYST
+        // macOS may link Library/Audio outside the app container.
+        var applicationSupport = Foundation.NSFileManager.DefaultManager.GetUrls(
+            Foundation.NSSearchPathDirectory.ApplicationSupportDirectory,
+            Foundation.NSSearchPathDomain.User).FirstOrDefault()?.Path
+            ?? throw new IOException("Cannot locate the application support directory.");
+        return Path.Combine(applicationSupport, AppInfo.Current.PackageName, "Audio");
+#else
         return Path.Combine(FileSystem.AppDataDirectory, "Audio");
+#endif
     }
 
     private async Task InitializeCoreAsync()
