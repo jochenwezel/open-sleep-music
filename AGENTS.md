@@ -285,6 +285,24 @@ must not imply a Play rollout. Windows release packaging continues independently
 GitHub remains the required runtime delivery host for audio, artwork and catalogs;
 do not remove or change pinned content assets as part of this distribution change.
 
+## Apple distribution
+
+Include the Apple App Store for iPhone, iPad and Mac in every
+maintainer-authorized regular Stable application release, alongside the
+existing Windows and Android distribution. Build the iOS/iPadOS and Mac
+Catalyst packages from the same tested release revision and marketing version.
+Use eligible build numbers and verify the signing and provisioning for each
+Apple platform. Verify startup, collection downloads and offline playback on
+Apple hardware, and check the App Store privacy answers, privacy links,
+screenshots and metadata against the delivered build before submission.
+
+Submit the approved Apple builds through App Store Connect and verify
+availability for each platform. Other channels can ship while Apple review
+is pending. Record any pending setup, review, or publication for each step
+and report the overall release as incomplete until Apple availability is
+verified. Apple beta distribution uses TestFlight. A merge, GitHub release
+event, or TestFlight upload does not by itself authorize a public store release.
+
 ## Documentation language
 
 - Use English for all GitHub-facing communication and metadata. This includes issue and pull-request titles and descriptions, review comments, discussion and issue comments, commit messages, release titles, and release notes.

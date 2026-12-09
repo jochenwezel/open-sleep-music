@@ -6,6 +6,10 @@ updates. This is persistent storage, not a temporary or automatically purged cac
 Playback, scanning, repair and collection deletion all use the same root. No music
 library permission or music export feature is needed for ordinary offline use.
 
+On sandboxed macOS (Mac Catalyst), the root is `Library/Application Support/<bundle-id>/Audio`
+inside the app container. macOS can link the container's `Library/Audio` to the
+user's audio directory, so the app stores its downloads under Application Support.
+
 On packaged Windows, the root is instead `ApplicationData.Current.LocalCacheFolder/Audio`.
 Windows documents this as persistent app-controlled data excluded from app backup,
 unlike `TemporaryFolder`. Unpackaged Windows uses MAUI's app-specific local AppData
