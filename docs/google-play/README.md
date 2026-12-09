@@ -319,21 +319,25 @@ GitHub Android release was created.
 - Google showed the same two non-blocking diagnostics advisories as before:
   no R8/ProGuard mapping file and no native debug symbols uploaded.
 
-## Prepared playback and fullscreen update: 0.1.46
+## Internal playback and fullscreen update: 0.1.46
 
-Prepared on 8 December 2026 for the existing internal test track. The signed
-bundle has not yet been uploaded or rolled out; Play Console access is pending.
+Published on 9 December 2026 at 10:23 Europe/Berlin as **0.1.46 Internal -
+Fades and fullscreen**. Play Console confirmed **Active** and **Available to
+internal testers** in the existing internal track. No production rollout was
+created. The already validated bundle prepared on 8 December was uploaded
+unchanged through the signed-in in-app browser.
 
 - Application source: `6d52f43ddacd45024fd7f46f7f8d3dc5dcd2dde0`, built from a
   clean isolated checkout, excluding parallel uncommitted Apple preparation.
 - Bundle: `open-sleep-music-v0.1.46-play.aab`, 52,777,138 bytes; SHA-256
   `47367826c69253095e9c2382599682ee50d4c3f157e3953092e702ab51c1c132`.
-- Stable catalog channel, pinned publication date `2026-12-08`, package
+- Stable catalog channel, pinned build release-date input `2026-12-08`, package
   `org.opensleepmusic.app`, version code 46, minimum API 26 and target API 36.
   ARM32, ARM64 and x86-64 remain supported.
 - Adds 800 ms manual start/resume/pause fades, Android immersive system-bar
   handling, and the merged track-list/volume interaction improvements. System
   navigation remains deliberately reachable; fullscreen does not lock the device.
+  German and English release notes were saved in Console.
 - All 340 Core tests passed per catalog channel. Windows Preview publishing,
   signed Android publishing, GitHub delivery checks, and the source commit's
   [Tests](https://github.com/jochenwezel/open-sleep-music/actions/runs/48153364586)
@@ -343,6 +347,9 @@ bundle has not yet been uploaded or rolled out; Play Console access is pending.
   were verified. Each ABI contains 116 native libraries, 64-bit ELF alignment
   is at least 16 KB, permissions match 0.1.45, no audio is bundled, and the
   German privacy asset matches the committed input.
+- Console accepted version code 46 with all three ABIs and reported no removed
+  supported devices. The same two non-blocking diagnostics advisories remain:
+  no R8/ProGuard mapping file and no native debug symbols uploaded.
 - An emulator-targeted package generated from this exact AAB cold-started
   successfully on Android 36 as version 0.1.46, with no detected AndroidRuntime
   errors. The fullscreen change separately passed native-window lifecycle checks
@@ -353,5 +360,5 @@ bundle has not yet been uploaded or rolled out; Play Console access is pending.
   provides the verified Windows Preview archive. Its
   [packaging job](https://github.com/jochenwezel/open-sleep-music/actions/runs/48157072532)
   passed; the downloaded ZIP's GitHub digest, assembly version 0.1.46.0,
-  required files and app icon were verified. It does not publish an Android APK
-  or imply availability of this update in Google Play.
+  required files and app icon were verified. GitHub publishes no Android APK;
+  Android availability was separately confirmed in Play Console as recorded above.
