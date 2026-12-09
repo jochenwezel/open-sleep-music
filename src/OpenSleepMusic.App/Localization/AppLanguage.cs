@@ -157,7 +157,7 @@ internal static class AppText
         ["VolumeHelp"] = "The phone's hardware buttons additionally control Android media volume.",
         ["About"] = "About Open Sleep Music",
         ["PrivacyNotice"] = "Privacy notice",
-        ["PrivacyNoticeLanguage"] = "German version · available offline",
+        ["PrivacyNoticeLanguage"] = "English version · available offline",
         ["PrivacyNoticeOnline"] = "Open the published online notice",
         ["PrivacyNoticeUnavailable"] = "The privacy notice could not be opened. Please try again.",
         ["AboutIntro"] = "Free sounds for a peaceful night — without ads, tracking, accounts or mandatory cloud services.",

@@ -1,5 +1,20 @@
 # Roadmap
 
+## Regular Stable release 0.1.47
+
+Authorized on 9 December 2026 for Windows, Android, iPhone, iPad and Mac.
+Apple source integration, bilingual notice routing, required-reason manifests,
+both 340-test catalog variants, Windows Release and Android Release builds are
+verified. Native Apple release builds, physical-device playback/download checks,
+Store screenshots/privacy declarations, Mac provisioning and the Mac notice
+publication remain open. No 0.1.47 package is publicly released yet.
+
+Use the same tested application revision and marketing version for every
+platform. Other channels may ship while Apple review is pending, but overall
+release completion requires confirmed Apple availability; see
+[Apple setup](apple/app-store-setup.md). The published 0.1.46 Windows Preview
+and Google Play internal test remain separate from this regular Stable release.
+
 ## Background playback
 
 Reliable background playback is a required product capability, especially on phones. The first Android implementation is part of the 0.1.0 preview.

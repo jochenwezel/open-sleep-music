@@ -3,14 +3,14 @@ using OpenSleepMusic.App.Localization;
 
 namespace OpenSleepMusic.App;
 
-/// <summary>The published German notice stays readable offline, including in locked child mode.</summary>
+/// <summary>The published notice stays readable offline, including in locked child mode.</summary>
 internal sealed partial class PrivacyNoticePage : ContentPage
 {
-    private static readonly Uri PublishedNotice = new("https://www.compumaster.de/datenschutzhinweis/apps/open-sleep-music/#de");
     private readonly Label _status = new() { TextColor = Color.FromArgb("#FFB0C8") };
 
-    public PrivacyNoticePage(string markdown)
+    public PrivacyNoticePage(string markdown, bool german)
     {
+        var publishedNotice = new Uri($"https://www.compumaster.de/datenschutzhinweis/apps/open-sleep-music/#{(german ? "de" : "en")}");
         Title = AppText.Get("PrivacyNotice");
         BackgroundColor = Color.FromArgb("#0B1020");
         var close = new Button { Text = AppText.Get("Close"), AutomationId = "ClosePrivacyNotice" };
@@ -40,9 +40,9 @@ internal sealed partial class PrivacyNoticePage : ContentPage
             if (!await ChildSafety.RequireParentAsync(this)) return;
             try
             {
-                if (!await Launcher.Default.OpenAsync(PublishedNotice)) _status.Text = PublishedNotice.AbsoluteUri;
+                if (!await Launcher.Default.OpenAsync(publishedNotice)) _status.Text = publishedNotice.AbsoluteUri;
             }
-            catch { _status.Text = PublishedNotice.AbsoluteUri; }
+            catch { _status.Text = publishedNotice.AbsoluteUri; }
         };
         body.Add(online);
         body.Add(_status);

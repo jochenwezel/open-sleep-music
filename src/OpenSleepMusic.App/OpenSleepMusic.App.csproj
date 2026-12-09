@@ -34,7 +34,7 @@
 		<ApplicationId>org.opensleepmusic.app</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationVersion>46</ApplicationVersion>
+		<ApplicationVersion>47</ApplicationVersion>
 		<ApplicationDisplayVersion>0.1.$(ApplicationVersion)</ApplicationDisplayVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
@@ -69,7 +69,20 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<!-- Use the published iPhone/iPad notice, not the broader Apple review drafts. -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<MauiAsset Include="..\..\docs\apple\app-store-privacy-notice.de.md" LogicalName="privacy-notice.de.md" />
+		<MauiAsset Include="..\..\docs\apple\app-store-privacy-notice.en.md" LogicalName="privacy-notice.en.md" />
+	</ItemGroup>
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+		<MauiAsset Include="..\..\docs\apple\mac-app-store-privacy-notice.de.md" LogicalName="privacy-notice.de.md" />
+		<MauiAsset Include="..\..\docs\apple\mac-app-store-privacy-notice.en.md" LogicalName="privacy-notice.en.md" />
+	</ItemGroup>
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'ios' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'maccatalyst'">
 		<MauiAsset Include="..\..\docs\google-play\privacy-notice.de.md" LogicalName="privacy-notice.de.md" />
+		<MauiAsset Include="..\..\docs\google-play\privacy-notice.en.md" LogicalName="privacy-notice.en.md" />
 	</ItemGroup>
 
 	<ItemGroup>

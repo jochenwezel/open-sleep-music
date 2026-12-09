@@ -22,9 +22,11 @@ public partial class AboutPage : ContentPage
     {
         try
         {
-            await using var stream = await FileSystem.OpenAppPackageFileAsync("privacy-notice.de.md");
+            var german = AppText.IsGerman;
+            var fileName = german ? "privacy-notice.de.md" : "privacy-notice.en.md";
+            await using var stream = await FileSystem.OpenAppPackageFileAsync(fileName);
             using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
-            await Navigation.PushModalAsync(new PrivacyNoticePage(await reader.ReadToEndAsync()));
+            await Navigation.PushModalAsync(new PrivacyNoticePage(await reader.ReadToEndAsync(), german));
         }
         catch (Exception exception)
         {

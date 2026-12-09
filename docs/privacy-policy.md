@@ -5,6 +5,17 @@ rules preserve the technical promises while keeping unresolved operator and
 platform decisions explicit. They supplement `AGENTS.md` and the
 [Google Play assessment](google-play/data-safety.md).
 
+Apple distribution adds separate platform and beta considerations. Follow the
+[Apple development rules](apple/development-policy.md) and
+[privacy worksheet](apple-privacy-review.md). The combined
+[Apple notice drafts](apple/README.md) are preparation material. Their handling
+rules were reconciled with the final prepared private processing record on
+20 November 2026; DPO review is not recorded as complete. On that date the
+public German/English website was extended to iPhone/iPad App Store use, with
+TestFlight and macOS excluded at the maintainer's request. The broader drafts
+have not replaced the bundled Android notice; see the published scope in the
+[Apple decision record](apple/README.md).
+
 ## Transport protection
 
 All app-managed audio, background audio, images, catalog updates and artwork
@@ -57,10 +68,16 @@ the separately published website remains an explicit external action guarded
 by the parent gate. The website's German and English sections were published
 with explicit approval on 1 November 2026. Their sources are
 [German](google-play/privacy-notice.de.md) and
-[English](google-play/privacy-notice.en.md). English offline reading remains
-pending a subsequent app update; website publication does not alter an installed
-bundle. Do not fetch the notice automatically or imply that a translation is
-bundled before it is actually included.
+[English](google-play/privacy-notice.en.md). The 24 November source update adds
+both approved languages to app assets and selects the notice and online anchor
+using the app language. The iOS target uses the separate published 20 November
+App Store copies described in the [Apple notice record](apple/README.md).
+The 0.1.47 Mac candidate uses its separate Mac Store notice sources; that scope
+still needs website publication and release verification. Android and Windows
+retain the existing Google Play sources. Reading remains local,
+including in locked child mode. Verify the selected asset in each delivered
+bundle; source changes and website publication do not alter an installed app.
+Do not fetch the notice automatically.
 
 Operating-system backups and device transfers are distinct from app-operated
 uploading. Audio uses persistent app-owned storage; 2026 releases migrate the old
