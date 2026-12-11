@@ -1,0 +1,33 @@
+# Stable 0.1.47 package preparation — 11 December 2026
+
+All four corrected packages use application revision
+`bd3aef0e6e5077fca7c6c539ae6508c2b2099e6e`, Stable channel and the pinned release
+date `2026-12-11`. They include the Apple playback-readiness fix. Earlier
+`e3b6612` and `0e99d9d` candidates are superseded. Documentation-only commits
+after `bd3aef0` do not change these package inputs.
+
+| Package | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Windows ZIP | 33,872,624 | `6af783857af5946d50f52a86c3d7949843ebc2e46ee9506cb70784d567607362` |
+| Google Play AAB | 54,813,938 | `9ad55fd36678e27a522661ce1068d800542ce5926cf81ee660553c89a9293e9d` |
+| iOS/iPadOS IPA | 35,978,937 | `28ca7531a70ffb77c00c01abbf575684ad63ee901ab05fbf46cb76aa327d6027` |
+| Mac Store PKG, Intel and ARM64 | 32,004,461 | `ff7ebe308007934586faa9385d155d0028ae363d89a195e767ee963b408f1094` |
+
+Apple packages passed strict deep-signature, provisioning, expiry, identifier,
+architecture and bundled-manifest/notice checks. The Android package passed
+Bundletool and upload-signature validation, unchanged-permission review, all
+three ABI checks and 16 KB alignment checks for both 64-bit ABIs. The Windows
+archive passed assembly version/source, required-file and bilingual-notice
+checks. All packages exclude recording audio.
+
+The [Tests run](https://github.com/jochenwezel/open-sleep-music/actions/runs/48804808898)
+and [Build and test run](https://github.com/jochenwezel/open-sleep-music/actions/runs/48804808837)
+passed for the application revision. Local Core tests passed 340/340; local
+Windows/Android and native Apple builds also passed. GitHub-only runtime content
+delivery validation passed. Runtime coverage and its limits are recorded in the
+[startup regression report](playback-startup-regression.md).
+
+These are verified prepared packages, not evidence of upload, Store review or
+availability. Apple upload authentication, Store disclosures/screenshots and Mac
+PIN acceptance remain open as recorded in [App Store setup](app-store-setup.md).
+The overall multi-platform Stable release remains incomplete.

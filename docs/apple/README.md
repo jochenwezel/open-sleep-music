@@ -11,16 +11,20 @@ The Mac edition now has separate complete notice sources:
 [German](mac-app-store-privacy-notice.de.md) and
 [English](mac-app-store-privacy-notice.en.md). They extend the published Store
 wording to Mac storage and distribution without adding TestFlight to the Store
-notice. Publication of the Mac scope on the existing bilingual company page is
-still pending; verify it before Mac Store submission. The iOS notice content is
+notice. The website task reported publication of the Mac scope on the existing
+bilingual company page on 9 December; visual layout review remains open.
+The iOS notice content is
 unchanged. Its English packaging source removes one trailing space; the current
 source SHA-256 is `03db55c0d853803bc66557feb79be1ff8ef89c841c1ac6c5f64d6223d5ebb2ca`.
 The historical import hashes below describe the original published copies.
 
 Both Apple targets now include the app required-reason privacy manifest. Source
 checks verify the four local API reasons and exactly one manifest per Apple
-target. The native signed bundles, App Privacy answers, device playback and
-Store screenshots still require the release-specific checks in
+target. The corrected 11 December signed bundles passed the recorded manifest,
+notice, signature and architecture checks. See the
+[playback acceptance report](playback-startup-regression.md) for runtime coverage
+and the unresolved Mac test-copy PIN storage result. App Privacy answers,
+Store screenshots and delivery still require the release-specific checks in
 [App Store setup](app-store-setup.md).
 
 ## Earlier preparation and published scope

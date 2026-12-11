@@ -1,6 +1,6 @@
 # App Store Connect setup
 
-## Stable 0.1.47 release in progress, 9 December 2026
+## Stable 0.1.47 release in progress, updated 11 December 2026
 
 The maintainer authorized the regular release including iPhone, iPad and Mac.
 The local candidate is now 0.1.47, integrating the merged Mac storage/startup
@@ -14,13 +14,24 @@ startup, downloads and offline playback for both simulator device families,
 record the coverage limits, and inspect the signed device package separately.
 Mac acceptance continues on the available Mac hardware.
 
-Pending before Apple submission: authenticate to App Store Connect; build and
-sign the current candidate on Apple hardware; complete those simulator/Mac
-checks; complete the Mac Store provisioning profile and platform
-record; provide actual Store screenshots; reconcile App Privacy with the exact
-bundle; and publish/verify the Mac notice scope. Store review and availability
-remain unverified. The saved Store settings and native-build results below are
-historical evidence, not evidence that these 0.1.47 steps have been completed.
+App Store Connect is authenticated. The existing app record now has iOS and
+macOS draft versions **0.1.47**, with English and German descriptions saved and
+manual release selected. A Mac App Store provisioning profile using the existing
+distribution identity is installed. Corrected source `bd3aef0` has signed,
+locally verified iOS and universal Intel/ARM64 Mac distribution packages. See
+[the startup regression and acceptance evidence](playback-startup-regression.md).
+
+The website task reported publication of the Mac scope on the existing bilingual
+notice page on 9 December; visual layout review remains open. TestFlight is
+separate from that Store notice scope.
+
+Pending before Apple submission: upload authentication and upload of the
+corrected packages; actual Store screenshots in the required sizes; final App
+Privacy answers and updated questionnaire checks; and Mac PIN setup/unlock in
+the Apple-signed delivered app. The isolated ad hoc Mac test cannot establish
+Keychain acceptance. Store review and availability remain unverified. The older
+settings and native-build results below are historical evidence where not
+explicitly superseded by this status.
 
 Store configuration checked on 23 November 2026. Native build results were
 added on 29 November 2026. Store review and public release remain pending.
