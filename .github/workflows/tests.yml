@@ -26,6 +26,16 @@ jobs:
       - name: Test catalog insertion policy
         shell: pwsh
         run: ./tools/Test-CatalogOrdering.ps1
+      - name: Test Apple upload safety
+        run: python -m unittest discover -s tests/apple-publishing -v
+      - name: Parse Apple publishing entry points
+        shell: pwsh
+        run: |
+          foreach ($name in @('ApplePublishingCredential', 'Publish-ApplePackages', 'Invoke-ApplePublishing')) {
+            $parseErrors = $null
+            $null = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD "tools/$name.ps1"), [ref]$null, [ref]$parseErrors)
+            if ($parseErrors.Count) { throw "PowerShell parse failure: $name" }
+          }
       - name: Test core
         run: dotnet test tests/OpenSleepMusic.Core.Tests/OpenSleepMusic.Core.Tests.csproj --configuration Release --collect:"XPlat Code Coverage" --results-directory TestResults
       - name: Upload test results
