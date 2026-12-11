@@ -28,9 +28,34 @@ native service; Windows retains the Toolkit seek implementation.
   setup/unlock, hiding undownloaded collections and local playback with the
   shared child-mode network gate locked. This is app-network isolation, not a
   claim that the Mac host was disconnected from the internet.
-- iPhone acceptance, Mac runtime acceptance and replacement signed distribution
-  packages remain pending. The previously verified packages from `0e99d9d` do
-  not contain this fix and must not be published as the final release.
+- On the iPhone simulator, an actual 13-track collection download completed.
+  Playback, pause/resume and next-track selection worked. A four-digit test PIN
+  enabled child mode; only the downloaded collection remained visible. After a
+  second restart with a saved position, automatic local playback resumed and
+  the elapsed counter advanced beyond the saved position. No subsequent app
+  crash report was found in the inspected diagnostic directory.
+- On an ARM64 Mac, an isolated local test copy started, downloaded the one-track
+  fireplace collection and played it; pause/resume worked. The same test copy
+  then restarted and played its saved download with the outgoing-network sandbox
+  entitlement disabled. The host network stayed connected. After this test its
+  original local test entitlements were restored and the test app was closed.
+- The isolated Mac copy uses a separate bundle identifier and an ad hoc
+  signature without a team identity. PIN setup returned the handled secure
+  storage error in this copy. This does **not** verify Mac child mode or establish
+  the cause of the storage failure. Recheck PIN setup/unlock in the Apple-signed
+  delivered Mac app before completing Mac acceptance. Do not remove secure
+  storage or weaken the parent gate to make a local signing workaround pass.
+- Replacement iOS IPA and universal Intel/ARM64 Mac Store PKG packages from
+  `bd3aef0` were built and verified: strict deep signatures, provisioning/profile
+  expiry, application identifiers, version/build, architecture, sandbox/network
+  permissions and matching bundled DE/EN notices. No audio is packaged. The
+  corrected Android AAB passed signature/bundle validation, permission review
+  and 16 KB alignment checks; the Windows archive passed version/source,
+  required-file, bundled-notice and absence-of-audio checks.
+- GitHub Tests and Build and test both passed for `bd3aef0`. GitHub-only runtime
+  delivery validation passed. These checks do not mean Store upload, review or
+  availability has completed. The old packages from `0e99d9d` lack this fix and
+  must not be published as the final release.
 
 ## Simulator signing
 
