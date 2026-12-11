@@ -9,8 +9,8 @@ The Windows entry point reads the **OpenSleepMusic.AppStoreConnect** generic
 credential from Windows Credential Manager under the publishing user's identity.
 It uses local-computer persistence, so the record survives later logon sessions
 on that computer without roaming to other computers. It is independent of
-temporary Codex chat credentials. Status checks print metadata only:
-Use PowerShell 7 (`pwsh`) for the Windows entry points.
+temporary Codex chat credentials. Use PowerShell 7 (`pwsh`) for the Windows
+entry points. Status checks print metadata only:
 
 ```powershell
 ./tools/ApplePublishingCredential.ps1 -Mode Status -Account publisher@example.invalid
@@ -93,6 +93,17 @@ cannot read this user's Windows Credential Manager. Fully hosted builds/uploads
 would require a separately provisioned CI secret store or App Store Connect API
 key and signing setup; this change does not claim that such CI access exists.
 Code signing/provisioning and all platform acceptance checks remain required.
+
+## Verified operation, 11 December 2026
+
+Fresh-process authentication succeeded without an interactive password prompt.
+Apple validation and upload succeeded for both corrected 0.1.47 packages recorded
+in [the package record](stable-0.1.47-packages.md). App Store Connect showed both
+uploads as processing. Repeating the upload command with the same receipt
+reported `already_uploaded` for both packages without sending them again.
+All six transport-safety tests and both GitHub workflows passed for tooling
+revision `59342f1`; this tooling-only change does not replace the packages'
+application revision `bd3aef0`.
 
 References: [Apple upload tools](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds),
 [Windows credential persistence](https://learn.microsoft.com/windows/win32/api/wincred/ns-wincred-credentialw).

@@ -25,8 +25,13 @@ The website task reported publication of the Mac scope on the existing bilingual
 notice page on 9 December; visual layout review remains open. TestFlight is
 separate from that Store notice scope.
 
-Pending before Apple submission: upload authentication and upload of the
-corrected packages; actual Store screenshots in the required sizes; final App
+Both corrected packages passed Apple validation and upload on 11 December.
+App Store Connect showed iOS and macOS version 0.1.47/build 47 as processing.
+The [persistent local publisher](publishing.md) now supports future uploads
+without re-entering the app-specific password.
+
+Pending before Apple submission: Apple's build processing; actual Store
+screenshots in the required sizes; final App
 Privacy answers and updated questionnaire checks; and Mac PIN setup/unlock in
 the Apple-signed delivered app. The isolated ad hoc Mac test cannot establish
 Keychain acceptance. Store review and availability remain unverified. The older

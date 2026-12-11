@@ -43,6 +43,7 @@ neither kind of document completes the App Store Connect declarations.
 - [Current App Store Connect setup](app-store-setup.md)
 - [App Privacy classification worksheet](app-privacy-assessment.md)
 - [Encryption source inventory](encryption-assessment.md)
+- [Persistent semi-automatic package upload](publishing.md)
 
 The combined notices retain the Android/GitHub/support description and
 add Apple storage, protected PIN storage, Store services, platform diagnostics

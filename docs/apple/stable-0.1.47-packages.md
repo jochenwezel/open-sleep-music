@@ -39,8 +39,14 @@ delivery validation passed. Runtime coverage and its limits are recorded in the
 - Windows: the verified ZIP and checksum are attached to the GitHub release
   draft for `v0.1.47`, targeting application revision `bd3aef0`. The draft is not
   published.
-- Apple: locally verified packages only. Upload authentication, Store
-  disclosures/screenshots and Mac PIN acceptance remain open as recorded in
-  [App Store setup](app-store-setup.md). Review and availability are unverified.
+- Apple: both packages passed Apple's validation and upload on 11 December.
+  The iOS upload succeeded at 18:15 CET and Mac at 18:17 CET. Delivery receipts:
+  iOS `e974b97c-34fe-4623-81e7-a2c23b567555`, Mac
+  `66f0fafd-ebeb-4914-bc3a-fa867bdff0e0`. App Store Connect showed both version
+  0.1.47/build 47 uploads as processing. The persistent local upload path and
+  successful retry/duplicate-skip check are documented in [publishing](publishing.md).
+  Processing, Store disclosures/screenshots and Mac PIN acceptance remain open
+  as recorded in [App Store setup](app-store-setup.md). Review and availability
+  are unverified.
 
 The overall multi-platform Stable release remains incomplete.
