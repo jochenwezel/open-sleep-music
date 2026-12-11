@@ -292,9 +292,17 @@ maintainer-authorized regular Stable application release, alongside the
 existing Windows and Android distribution. Build the iOS/iPadOS and Mac
 Catalyst packages from the same tested release revision and marketing version.
 Use eligible build numbers and verify the signing and provisioning for each
-Apple platform. Verify startup, collection downloads and offline playback on
-Apple hardware, and check the App Store privacy answers, privacy links,
+Apple platform. Verify startup, collection downloads and offline playback, and
+check the App Store privacy answers, privacy links,
 screenshots and metadata against the delivered build before submission.
+
+On 11 December 2026 the maintainer approved iPhone and iPad simulator testing
+as the release acceptance path because physical iOS/iPadOS devices are not
+available. Do not block release solely on missing physical iPhone/iPad tests.
+Exercise both device families in the simulator, including downloads and offline
+playback, and explicitly record simulator-only coverage and remaining differences
+from the signed device build. Never describe simulator results as physical-device
+validation. Mac acceptance still uses the available Mac hardware.
 
 Submit the approved Apple builds through App Store Connect and verify
 availability for each platform. Other channels can ship while Apple review

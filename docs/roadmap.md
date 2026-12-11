@@ -5,9 +5,13 @@
 Authorized on 9 December 2026 for Windows, Android, iPhone, iPad and Mac.
 Apple source integration, bilingual notice routing, required-reason manifests,
 both 340-test catalog variants, Windows Release and Android Release builds are
-verified. Native Apple release builds, physical-device playback/download checks,
+verified. Native Apple release builds, playback/download checks,
 Store screenshots/privacy declarations, Mac provisioning and the Mac notice
 publication remain open. No 0.1.47 package is publicly released yet.
+
+The maintainer approved simulator-only iPhone/iPad acceptance on 11 December
+2026 because physical devices are unavailable. Exercise both simulator device
+families and record their coverage limits; Mac testing still uses Mac hardware.
 
 The Windows publish output identifies 0.1.47 and the tested application revision;
 the signed Android AAB is validated. Both remain local candidates. Play Console

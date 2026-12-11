@@ -7,9 +7,16 @@ The local candidate is now 0.1.47, integrating the merged Mac storage/startup
 fix and the previously prepared Apple source/notice changes. Both catalog
 variants pass all 340 Core tests; Windows and Android Release builds pass.
 
+On 11 December the maintainer approved simulator-only release acceptance for
+iPhone and iPad because physical devices are not available. Missing physical
+iPhone/iPad tests are not a release blocker under this explicit decision. Verify
+startup, downloads and offline playback for both simulator device families,
+record the coverage limits, and inspect the signed device package separately.
+Mac acceptance continues on the available Mac hardware.
+
 Pending before Apple submission: authenticate to App Store Connect; build and
-sign the current candidate on Apple hardware; verify downloads/offline playback
-on iPhone, iPad and Mac; complete the Mac Store provisioning profile and platform
+sign the current candidate on Apple hardware; complete those simulator/Mac
+checks; complete the Mac Store provisioning profile and platform
 record; provide actual Store screenshots; reconcile App Privacy with the exact
 bundle; and publish/verify the Mac notice scope. Store review and availability
 remain unverified. The saved Store settings and native-build results below are
