@@ -70,8 +70,8 @@ internal sealed class DesktopBackgroundPlayer
         try
         {
             Element.Pause();
-            await Element.SeekTo(PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(seconds), 1,
-                source.StartOffsetMilliseconds, PlaybackTimeline.ResolveMediaDuration(Element.Duration, source.DurationSeconds), source.EndOffsetMilliseconds));
+            if (!await MediaSeeking.SeekAsync(Element, PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(seconds), 1,
+                source.StartOffsetMilliseconds, PlaybackTimeline.ResolveMediaDuration(Element.Duration, source.DurationSeconds), source.EndOffsetMilliseconds))) return;
             if (version == _version && _playing) Element.Play();
         }
         catch (Exception exception) { System.Diagnostics.Debug.WriteLine(exception); if (version == _version) Stop(); }

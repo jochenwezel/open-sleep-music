@@ -971,7 +971,7 @@ public partial class MainPage : ContentPage
         _backgroundPlayer.SeekForMainPosition(positionSeconds);
         try
         {
-            await Player.SeekTo(PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(positionSeconds), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
+            if (!await MediaSeeking.SeekAsync(Player, PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(positionSeconds), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0))) return;
             if (autoPlay && _shouldContinuePlayback) PlayDesktop();
         }
         catch (Exception exception)
@@ -989,7 +989,7 @@ public partial class MainPage : ContentPage
         {
             if (seekTo > 0 || _currentTrack?.Track.StartOffsetMilliseconds > 0)
             {
-                await Player.SeekTo(PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(seekTo), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
+                if (!await MediaSeeking.SeekAsync(Player, PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(seekTo), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0))) return;
             }
             if (_playWhenMediaOpens && _shouldContinuePlayback)
             {
@@ -1245,7 +1245,7 @@ public partial class MainPage : ContentPage
             if (_loadedTrackId is not null && CurrentMediaDuration() > TimeSpan.Zero)
             {
                 _backgroundPlayer.SeekForMainPosition(PositionSlider.Value);
-                await Player.SeekTo(PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(PositionSlider.Value), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
+                await MediaSeeking.SeekAsync(Player, PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(PositionSlider.Value), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
                 PersistPlaybackSnapshot(force: true);
             }
             else
@@ -1558,7 +1558,7 @@ public partial class MainPage : ContentPage
         AndroidPlaybackBridge.Seek(seconds);
 #else
         _backgroundPlayer.SeekForMainPosition(seconds);
-        _ = Player.SeekTo(PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(Math.Max(0, seconds)), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
+        _ = MediaSeeking.SeekAsync(Player, PlaybackTimeline.ToMediaTime(TimeSpan.FromSeconds(Math.Max(0, seconds)), _currentTrack?.Track.PlaybackSpeed ?? 1, _currentTrack?.Track.StartOffsetMilliseconds ?? 0, CurrentMediaDuration() > TimeSpan.Zero ? CurrentMediaDuration() : null, _currentTrack?.Track.EndOffsetMilliseconds ?? 0));
 #endif
     }
 

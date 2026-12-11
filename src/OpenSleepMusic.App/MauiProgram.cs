@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 
 using CommunityToolkit.Maui;
 #if WINDOWS
@@ -20,6 +20,11 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
+
+#if IOS || MACCATALYST
+		builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<
+			CommunityToolkit.Maui.Views.MediaElement, Playback.AppleMediaElementHandler>());
+#endif
 
 #if WINDOWS
 		// Use the generated ICO for the native window and taskbar, independently
