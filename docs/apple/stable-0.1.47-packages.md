@@ -27,7 +27,20 @@ Windows/Android and native Apple builds also passed. GitHub-only runtime content
 delivery validation passed. Runtime coverage and its limits are recorded in the
 [startup regression report](playback-startup-regression.md).
 
-These are verified prepared packages, not evidence of upload, Store review or
-availability. Apple upload authentication, Store disclosures/screenshots and Mac
-PIN acceptance remain open as recorded in [App Store setup](app-store-setup.md).
+## Distribution status
+
+- Android: the exact verified AAB was published to the existing Google Play
+  internal track on 11 December 2026 at 16:16 Europe/Berlin as
+  **0.1.47 Internal - Stable maintenance**. Console confirmed **Active** and
+  **Available to internal testers**, version code 47. DE/EN release notes are
+  included. Supported device counts did not decrease. Play reported two
+  non-blocking diagnostic warnings for missing obfuscation mapping and native
+  debug symbols. This is not a production-track rollout or completed app review.
+- Windows: the verified ZIP and checksum are attached to the GitHub release
+  draft for `v0.1.47`, targeting application revision `bd3aef0`. The draft is not
+  published.
+- Apple: locally verified packages only. Upload authentication, Store
+  disclosures/screenshots and Mac PIN acceptance remain open as recorded in
+  [App Store setup](app-store-setup.md). Review and availability are unverified.
+
 The overall multi-platform Stable release remains incomplete.
