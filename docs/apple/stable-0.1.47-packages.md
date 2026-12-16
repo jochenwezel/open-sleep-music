@@ -1,6 +1,6 @@
 # Stable 0.1.47 package preparation — 11 December 2026
 
-All four corrected packages use application revision
+All four corrected packages prepared on 11 December use application revision
 `bd3aef0e6e5077fca7c6c539ae6508c2b2099e6e`, Stable channel and the pinned release
 date `2026-12-11`. They include the Apple playback-readiness fix. Earlier
 `e3b6612` and `0e99d9d` candidates are superseded. Documentation-only commits
@@ -36,9 +36,20 @@ delivery validation passed. Runtime coverage and its limits are recorded in the
   included. Supported device counts did not decrease. Play reported two
   non-blocking diagnostic warnings for missing obfuscation mapping and native
   debug symbols. This is not a production-track rollout or completed app review.
-- Windows: the verified ZIP and checksum are attached to the GitHub release
-  draft for `v0.1.47`, targeting application revision `bd3aef0`. The draft is not
-  published.
+- Windows: [v0.1.47](https://github.com/jochenwezel/open-sleep-music/releases/tag/v0.1.47)
+  was published on 16 December at 01:21 Europe/Berlin, targeting application
+  revision `bd3aef0`. The successful
+  [release pipeline](https://github.com/jochenwezel/open-sleep-music/actions/runs/49682594676)
+  rebuilt the Windows ZIP with publication date `2026-12-16`. This public ZIP
+  supersedes the local 11 December Windows package in the table above: it is
+  **33,036,014 bytes**, SHA-256
+  `240e0c8f0aae933eb507e67b8dcd12f423e1d0d3f5d44d570a0cff55d8a9df1a`.
+  The downloaded asset matches GitHub's digest, identifies application assembly
+  0.1.47.0 and product version 0.1.47+`bd3aef0`, and contains the required files,
+  icon and byte-identical DE/EN notice Git blobs. Its embedded catalog matches
+  the production source; no Preview candidate resource or recording audio is
+  included. The matching checksum asset was updated after the rebuild. A new
+  interactive Windows smoke check was not performed during this publication.
 - Apple: both packages passed Apple's validation and upload on 11 December.
   The iOS upload succeeded at 18:15 CET and Mac at 18:17 CET. Delivery receipts:
   iOS `e974b97c-34fe-4623-81e7-a2c23b567555`, Mac
