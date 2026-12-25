@@ -27,11 +27,12 @@ public partial class ImmersivePlayerPage : ContentPage
     private readonly IDispatcherTimer _refreshTimer;
     private PlaybackVisualTheme? _theme;
 
-    internal ImmersivePlayerPage(MainPage owner, string worldId)
+    internal ImmersivePlayerPage(MainPage owner, string worldId, bool showControls = true)
     {
         InitializeComponent();
         _owner = owner;
         _worldId = worldId;
+        SetControlsVisible(showControls);
         ApplyTheme(PlaybackVisualCatalog.For(worldId, null));
         _volumeOverlay = new VolumeOverlayView();
         Scene.Add(_volumeOverlay);
@@ -338,7 +339,12 @@ public partial class ImmersivePlayerPage : ContentPage
                 _volumeOverlay.Hide();
             return;
         }
-        _controlsVisible = !_controlsVisible;
+        SetControlsVisible(!_controlsVisible);
+    }
+
+    private void SetControlsVisible(bool visible)
+    {
+        _controlsVisible = visible;
         foreach (var button in TopBar.Children.OfType<Button>())
             button.IsVisible = _controlsVisible;
         TransportControls.IsVisible = _controlsVisible;
