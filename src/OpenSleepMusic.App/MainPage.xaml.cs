@@ -170,7 +170,7 @@ public partial class MainPage : ContentPage
                     if (!_shouldContinuePlayback) OnPlayPauseClicked(this, EventArgs.Empty);
                 }
                 else PlayInitialTrack();
-                await Navigation.PushModalAsync(new ImmersivePlayerPage(this, startWorldId));
+                await Navigation.PushModalAsync(new ImmersivePlayerPage(this, startWorldId, showControls: false));
             }
         };
         Unloaded += (_, _) =>

@@ -18,7 +18,9 @@ age, birthdate, account or biometric identifier.
    allowed collection has downloads and that collection has playable tracks.
    Existing position is resumed when available. Multiple visible collections,
    an empty selection or a collection whose tracks are all blocked stay in the
-   overview. The player's visible Back button returns to that overview; back
+   overview. Automatic playback opens the reduced fullscreen player immediately,
+   showing the title and Play/Pause button with the other controls hidden. Tap
+   the scene to reveal the usual controls, including Back to the overview; back
    navigation, resume and later mode changes do not repeat the startup action.
 5. **Open parent area** asks for the PIN. The unlocked app has full access again.
    Its menu offers returning to child mode, changing the allowed collections,
