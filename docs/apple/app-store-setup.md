@@ -1,6 +1,26 @@
 # App Store Connect setup
 
-## Stable 0.1.47 release in progress, updated 11 December 2026
+## Current Stable 0.1.48 status, 25 December 2026
+
+The maintainer authorized a new release containing the reduced child-mode
+autoplay view. Application revision `a49d93d` is merged and all six CI checks
+passed. The Windows ZIP is public and verified. Android build 48 is signed and
+verified, but has not been uploaded or rolled out through Google Play.
+
+The iOS/iPadOS and universal Mac 0.1.48/build 48 packages passed local signature,
+provisioning and bundled-notice/manifest checks, then Apple's validation and
+upload. These replace 0.1.47 as the current prepared packages. See the
+[0.1.48 release record](../releases/0.1.48.md) for hashes, receipts and limitations.
+
+No fresh interactive App Store Connect check or runtime acceptance was possible.
+Do not infer that the draft versions were changed to 0.1.48, that Apple completed
+processing, or that a build was assigned or submitted for review. The previous
+Store observations below remain historical. Current screenshots, App Privacy
+and export answers, signed Mac parent-PIN acceptance and final Store submission
+remain open. Public Apple availability is unverified. The overall multi-platform
+release remains incomplete.
+
+## Historical Stable 0.1.47 preparation, 11 December 2026
 
 The maintainer authorized the regular release including iPhone, iPad and Mac.
 The local candidate is now 0.1.47, integrating the merged Mac storage/startup
